@@ -41,7 +41,7 @@ export function verifyAdminSessionToken(
   if (!Number.isSafeInteger(issuedAt)) return false;
 
   const age = now - issuedAt;
-  if (age < 0 || age > ADMIN_SESSION_MAX_AGE_SECONDS * 1000) {
+  if (age < 0 || age >= ADMIN_SESSION_MAX_AGE_SECONDS * 1000) {
     return false;
   }
 

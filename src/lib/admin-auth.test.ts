@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   ADMIN_SESSION_MAX_AGE_SECONDS,
@@ -13,6 +14,17 @@ describe('admin session tokens', () => {
     const token = createAdminSessionToken(SECRET, NOW);
 
     expect(verifyAdminSessionToken(token, SECRET, NOW)).toBe(true);
+  });
+
+  it('accepts the legacy timestamp.HMAC cookie format', () => {
+    const timestamp = NOW.toString();
+    const legacySignature = createHmac('sha256', SECRET)
+      .update(timestamp)
+      .digest('hex');
+
+    expect(
+      verifyAdminSessionToken(`${timestamp}.${legacySignature}`, SECRET, NOW)
+    ).toBe(true);
   });
 
   it('rejects a missing session', () => {
@@ -31,7 +43,21 @@ describe('admin session tokens', () => {
     expect(verifyAdminSessionToken(token, SECRET, NOW)).toBe(false);
   });
 
-  it('rejects an expired token', () => {
+  it('accepts a token one millisecond before the expiry boundary', () => {
+    const issuedAt = NOW - ADMIN_SESSION_MAX_AGE_SECONDS * 1000 + 1;
+    const token = createAdminSessionToken(SECRET, issuedAt);
+
+    expect(verifyAdminSessionToken(token, SECRET, NOW)).toBe(true);
+  });
+
+  it('rejects a token exactly at the expiry boundary', () => {
+    const issuedAt = NOW - ADMIN_SESSION_MAX_AGE_SECONDS * 1000;
+    const token = createAdminSessionToken(SECRET, issuedAt);
+
+    expect(verifyAdminSessionToken(token, SECRET, NOW)).toBe(false);
+  });
+
+  it('rejects a token after the expiry boundary', () => {
     const issuedAt = NOW - ADMIN_SESSION_MAX_AGE_SECONDS * 1000 - 1;
     const token = createAdminSessionToken(SECRET, issuedAt);
 

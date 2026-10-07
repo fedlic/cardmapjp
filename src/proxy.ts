@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { isAdminRequestAuthenticated } from '@/lib/admin-auth';
 
-const ADMIN_PUBLIC_PATHS = ['/admin/login', '/api/admin/login'];
+const ADMIN_PUBLIC_PATHS = [
+  '/admin/login',
+  '/api/admin/login',
+  '/api/admin/logout',
+];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

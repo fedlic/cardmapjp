@@ -10,7 +10,6 @@ vi.mock('@/lib/supabase/server', () => ({
 import { POST as fetchReviews } from './fetch-reviews/route';
 import { POST as saveGoogleReviews } from './google-reviews/route';
 import { GET as getInventory, PUT as putInventory } from './inventory/route';
-import { POST as logout } from './logout/route';
 import {
   DELETE as unbanMember,
   POST as banMember,
@@ -28,7 +27,6 @@ const protectedHandlers = [
   ['save Google reviews', saveGoogleReviews],
   ['get inventory', getInventory],
   ['put inventory', putInventory],
-  ['logout', logout],
   ['get members', getMembers],
   ['get reviews', getReviews],
   ['get shops', getShops],

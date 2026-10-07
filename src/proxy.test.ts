@@ -14,6 +14,7 @@ vi.mock('@supabase/ssr', () => ({
 }));
 
 import { POST as login } from '@/app/api/admin/login/route';
+import { POST as logout } from '@/app/api/admin/logout/route';
 import { proxy } from './proxy';
 
 const ADMIN_PASSWORD = 'test-admin-password';
@@ -53,10 +54,18 @@ describe('admin route protection', () => {
   });
 
   it('rejects an expired admin cookie', async () => {
-    const issuedAt = Date.now() - ADMIN_SESSION_MAX_AGE_SECONDS * 1000 - 1;
+    const issuedAt = Date.now() - ADMIN_SESSION_MAX_AGE_SECONDS * 1000;
     const expired = createAdminSessionToken(ADMIN_PASSWORD, issuedAt);
 
     const response = await proxy(adminRequest('/api/admin/shops', expired));
+
+    expect(response.status).toBe(401);
+  });
+
+  it('rejects a cookie issued in the future', async () => {
+    const future = createAdminSessionToken(ADMIN_PASSWORD, Date.now() + 1_000);
+
+    const response = await proxy(adminRequest('/api/admin/shops', future));
 
     expect(response.status).toBe(401);
   });
@@ -85,4 +94,59 @@ describe('admin route protection', () => {
       'https://example.test/admin/login'
     );
   });
+
+  it.each(['/admin/login', '/api/admin/login', '/api/admin/logout'])(
+    'allows the public admin path %s without a session',
+    async (path) => {
+      const response = await proxy(adminRequest(path));
+
+      expect(response.status).toBe(200);
+    }
+  );
+
+  it('clears an invalid session when logging out', async () => {
+    const response = await logout(
+      new NextRequest('https://example.test/api/admin/logout', {
+        method: 'POST',
+        headers: { origin: 'https://example.test' },
+      })
+    );
+    const setCookie = response.headers.get('set-cookie');
+
+    expect(response.status).toBe(200);
+    expect(setCookie).toContain('admin_session=');
+    expect(setCookie).toContain('Max-Age=0');
+  });
+
+  it('rejects a cross-origin logout request', async () => {
+    const response = await logout(
+      new NextRequest('https://example.test/api/admin/logout', {
+        method: 'POST',
+        headers: { origin: 'https://attacker.test' },
+      })
+    );
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('rejects logout marked as cross-site by Fetch Metadata', async () => {
+    const response = await logout(
+      new NextRequest('https://example.test/api/admin/logout', {
+        method: 'POST',
+        headers: { 'sec-fetch-site': 'cross-site' },
+      })
+    );
+
+    expect(response.status).toBe(403);
+  });
+
+  it.each(['/', '/api/shops'])(
+    'does not apply admin authentication to %s',
+    async (path) => {
+      const response = await proxy(adminRequest(path, 'malformed-cookie'));
+
+      expect(response.status).toBe(200);
+    }
+  );
 });
