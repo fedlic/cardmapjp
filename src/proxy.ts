@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { isAdminRequestAuthenticated } from '@/lib/admin-auth';
 
 const ADMIN_PUBLIC_PATHS = ['/admin/login', '/api/admin/login'];
 
@@ -38,11 +39,10 @@ export async function proxy(request: NextRequest) {
   // Refresh the session JWT (important for keeping auth alive)
   await supabase.auth.getUser();
 
-  // --- Admin HMAC protection (existing logic) ---
+  // --- Admin HMAC protection ---
   if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
     if (!ADMIN_PUBLIC_PATHS.some((p) => pathname === p)) {
-      const session = request.cookies.get('admin_session')?.value;
-      if (!session || session.split('.').length !== 2) {
+      if (!isAdminRequestAuthenticated(request)) {
         if (pathname.startsWith('/api/admin')) {
           return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }

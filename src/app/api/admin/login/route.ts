@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createHmac } from 'crypto';
+import {
+  ADMIN_SESSION_COOKIE,
+  ADMIN_SESSION_MAX_AGE_SECONDS,
+  createAdminSessionToken,
+} from '@/lib/admin-auth';
 
 export async function POST(request: NextRequest) {
   const { password } = await request.json();
@@ -9,18 +13,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid password' }, { status: 401 });
   }
 
-  const timestamp = Date.now().toString();
-  const signature = createHmac('sha256', adminPassword)
-    .update(timestamp)
-    .digest('hex');
-  const token = `${timestamp}.${signature}`;
+  const token = createAdminSessionToken(adminPassword);
 
   const response = NextResponse.json({ ok: true });
-  response.cookies.set('admin_session', token, {
+  response.cookies.set(ADMIN_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    maxAge: 86400, // 24h
+    maxAge: ADMIN_SESSION_MAX_AGE_SECONDS,
     path: '/',
   });
 

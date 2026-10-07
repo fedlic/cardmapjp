@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminApiAuth } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 
 interface Params {
@@ -6,6 +7,9 @@ interface Params {
 }
 
 export async function PUT(request: NextRequest, { params }: Params) {
+  const unauthorized = requireAdminApiAuth(request);
+  if (unauthorized) return unauthorized;
+
   const { id } = await params;
   const body = await request.json();
   const supabase = createServerClient();
@@ -23,7 +27,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
   return NextResponse.json(data);
 }
 
-export async function DELETE(_request: NextRequest, { params }: Params) {
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const unauthorized = requireAdminApiAuth(request);
+  if (unauthorized) return unauthorized;
+
   const { id } = await params;
   const supabase = createServerClient();
 

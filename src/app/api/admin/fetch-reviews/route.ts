@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminApiAuth } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 
 const CACHE_TTL_DAYS = 7;
@@ -92,6 +93,9 @@ function transformReviews(placeReviews: PlaceReview[]) {
 //   { shop_ids: [...] } - batch of shops (used by client batching)
 //   { all: true }       - returns list of stale shop IDs for client to batch
 export async function POST(request: NextRequest) {
+  const unauthorized = requireAdminApiAuth(request);
+  if (unauthorized) return unauthorized;
+
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: 'Google Maps API key not configured' }, { status: 500 });

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminApiAuth } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 
 export async function GET(request: NextRequest) {
+  const unauthorized = requireAdminApiAuth(request);
+  if (unauthorized) return unauthorized;
+
   const shopId = new URL(request.url).searchParams.get('shop_id');
   if (!shopId) {
     return NextResponse.json({ error: 'shop_id required' }, { status: 400 });
@@ -21,6 +25,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const unauthorized = requireAdminApiAuth(request);
+  if (unauthorized) return unauthorized;
+
   const { items } = await request.json() as {
     items: Array<{
       id?: string;
