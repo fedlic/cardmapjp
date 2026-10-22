@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react";
@@ -26,6 +26,10 @@ const geistMono = localFont({
 
 const APP_URL = "https://cardmapjp.vercel.app";
 
+export const viewport: Viewport = {
+  themeColor: "#E3350D",
+};
+
 export const metadata: Metadata = {
   title: "CardMapJP — Pokemon Card Shop Finder in Japan",
   description:
@@ -35,7 +39,6 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   manifest: "/manifest.json",
-  themeColor: "#E3350D",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
