@@ -188,10 +188,9 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ error: 'Provide shop_id, shop_ids, or all: true' }, { status: 400 });
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function fetchSingleShopReviews(supabase: any, shop: any, apiKey: string) {
   let placeId = shop.google_place_id;
-  let placeReviews: PlaceReview[] = [];
+  let placeReviews: PlaceReview[];
   let rating: number | undefined;
   let userRatingCount: number | undefined;
 
