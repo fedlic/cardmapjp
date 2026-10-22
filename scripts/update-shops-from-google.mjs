@@ -109,7 +109,7 @@ function normalizeName(name) {
   return (name ?? '')
     .toLowerCase()
     .normalize('NFKC')
-    .replace(/[()\[\]【】（）「」『』]/g, ' ')
+    .replace(/[\u0028\u0029\u005b\u005d【】（）「」『』]/g, ' ')
     .replace(/\s+/g, '')
     .trim();
 }
