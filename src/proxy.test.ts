@@ -95,7 +95,12 @@ describe('admin route protection', () => {
     );
   });
 
-  it.each(['/admin/login', '/api/admin/login', '/api/admin/logout'])(
+  it.each([
+    '/admin/login',
+    '/api/admin/login',
+    '/api/admin/logout',
+    '/api/admin/fetch-reviews',
+  ])(
     'allows the public admin path %s without a session',
     async (path) => {
       const response = await proxy(adminRequest(path));

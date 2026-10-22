@@ -6,6 +6,7 @@ const ADMIN_PUBLIC_PATHS = [
   '/admin/login',
   '/api/admin/login',
   '/api/admin/logout',
+  '/api/admin/fetch-reviews',
 ];
 
 export async function proxy(request: NextRequest) {
