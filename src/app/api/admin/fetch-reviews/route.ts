@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdminApiAuth } from '@/lib/admin-auth';
+import {
+  isAdminRequestAuthenticated,
+} from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 
 const CACHE_TTL_DAYS = 7;
@@ -93,19 +95,44 @@ function transformReviews(placeReviews: PlaceReview[]) {
 //   { shop_ids: [...] } - batch of shops (used by client batching)
 //   { all: true }       - returns list of stale shop IDs for client to batch
 export async function POST(request: NextRequest) {
-  const unauthorized = requireAdminApiAuth(request);
-  if (unauthorized) return unauthorized;
+  const body = await request.json().catch(() => null);
+  const isSingleShopRefresh =
+    typeof body?.shop_id === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      body.shop_id
+    );
+  const isAdmin = isAdminRequestAuthenticated(request);
+  if (!isSingleShopRefresh && !isAdmin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: 'Google Maps API key not configured' }, { status: 500 });
   }
 
-  const body = await request.json();
   const supabase = createServerClient();
 
   // Single shop fetch
-  if (body.shop_id) {
+  if (isSingleShopRefresh) {
+    if (!isAdmin) {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - CACHE_TTL_DAYS);
+      const { data: cached } = await supabase
+        .from('google_reviews_cache')
+        .select('reviews, fetched_at')
+        .eq('shop_id', body.shop_id)
+        .gte('fetched_at', cutoff.toISOString())
+        .maybeSingle();
+
+      if (cached) {
+        return NextResponse.json({
+          count: Array.isArray(cached.reviews) ? cached.reviews.length : 0,
+          cached: true,
+        });
+      }
+    }
+
     const { data: shop, error: shopError } = await supabase
       .from('shops_with_coords')
       .select('id, name_en, name_jp, google_place_id, lat, lng')
