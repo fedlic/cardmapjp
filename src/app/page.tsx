@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { createServerClient } from '@/lib/supabase/server';
+import { createPublicServerClient } from '@/lib/supabase/server';
 import ShopListClient from '@/components/ShopListClient';
 import type { Shop, ShopRow } from '@/types';
 
@@ -41,7 +41,7 @@ function rowToShop(row: ShopRow): Shop {
 }
 
 export default async function HomePage() {
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
 
   const { data, error } = await supabase
     .from('shops_with_coords')

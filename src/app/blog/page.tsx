@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { createServerClient } from '@/lib/supabase/server';
+import { createPublicServerClient } from '@/lib/supabase/server';
 
 export const revalidate = 3600;
 
@@ -32,7 +32,7 @@ function formatDate(value: string | null): string {
 }
 
 export default async function BlogIndexPage() {
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
   const { data } = await supabase
     .from('blog_posts')
     .select('slug,title,description,tags,published_at')

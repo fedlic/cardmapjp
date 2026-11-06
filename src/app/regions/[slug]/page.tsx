@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { createServerClient } from '@/lib/supabase/server';
+import { createPublicServerClient } from '@/lib/supabase/server';
 import { ALL_REGION_SLUGS, getRegionConfig } from '@/lib/regions';
 import AdBanner from '@/components/AdBanner';
 import type { ShopRow } from '@/types';
@@ -47,7 +47,7 @@ export default async function RegionPage({ params }: PageProps) {
   const config = getRegionConfig(slug);
   if (!config) notFound();
 
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
   const { data } = await supabase
     .from('shops_with_coords')
     .select(SHOP_COLUMNS)

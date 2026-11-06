@@ -14,11 +14,10 @@ function getSupabase(): SupabaseClient {
 }
 
 // Vercel Cronからのリクエストを認証
-function isAuthorized(request: Request): boolean {
+export function isCronRequestAuthorized(request: Request): boolean {
   const authHeader = request.headers.get('authorization');
-  if (authHeader === `Bearer ${process.env.CRON_SECRET}`) return true;
-  // Vercel Cronは自動的にこのヘッダーを付与
-  return request.headers.get('x-vercel-cron') === '1';
+  const secret = process.env.CRON_SECRET;
+  return Boolean(secret && authHeader === `Bearer ${secret}`);
 }
 
 // ランダムにツイートタイプを選択（重み付き）
@@ -98,7 +97,7 @@ async function generateTweet(): Promise<string> {
 }
 
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!isCronRequestAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

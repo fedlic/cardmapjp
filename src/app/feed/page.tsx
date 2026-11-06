@@ -1,4 +1,4 @@
-import { createServerClient } from '@/lib/supabase/server';
+import { createPublicServerClient } from '@/lib/supabase/server';
 import FeedClient from '@/components/FeedClient';
 import type { Post } from '@/types/sns';
 import type { Metadata } from 'next';
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function FeedPage() {
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
 
   const [postsResult, shopsResult] = await Promise.all([
     supabase

@@ -13,6 +13,11 @@ import {
 import { useDebounce } from '@/hooks/useDebounce';
 import type { AdminReview } from '@/types';
 
+async function loadReviews(): Promise<AdminReview[] | null> {
+  const response = await fetch('/api/admin/reviews');
+  return response.ok ? response.json() : null;
+}
+
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,12 +29,19 @@ export default function AdminReviewsPage() {
   const [saving, setSaving] = useState(false);
 
   const fetchReviews = useCallback(async () => {
-    const res = await fetch('/api/admin/reviews');
-    if (res.ok) setReviews(await res.json());
-    setLoading(false);
+    const nextReviews = await loadReviews();
+    if (nextReviews) setReviews(nextReviews);
   }, []);
 
-  useEffect(() => { fetchReviews(); }, [fetchReviews]);
+  useEffect(() => {
+    let cancelled = false;
+    loadReviews().then((nextReviews) => {
+      if (cancelled) return;
+      if (nextReviews) setReviews(nextReviews);
+      setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const filtered = useMemo(() => {
     if (!debouncedSearch) return reviews;

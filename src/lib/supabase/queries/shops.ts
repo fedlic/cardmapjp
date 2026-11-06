@@ -1,4 +1,4 @@
-import { createServerClient } from '../server';
+import { createPublicServerClient } from '../server';
 import type { Shop, ShopRow } from '@/types';
 
 function rowToShop(row: ShopRow): Shop {
@@ -14,7 +14,7 @@ export async function getShops(params?: {
   lng?: number;
   radius_km?: number;
 }) {
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
 
   // Use RPC for distance-based queries with PostGIS
   if (params?.lat && params?.lng) {
@@ -44,7 +44,7 @@ export async function getShops(params?: {
 }
 
 export async function getShopById(id: string): Promise<Shop | null> {
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
   const { data, error } = await supabase
     .from('shops_with_coords')
     .select('*')

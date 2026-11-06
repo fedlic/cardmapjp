@@ -56,6 +56,11 @@ function shopToForm(shop: ShopRow): FormData {
   return { ...shop };
 }
 
+async function loadShops(): Promise<ShopRow[] | null> {
+  const response = await fetch('/api/admin/shops');
+  return response.ok ? response.json() : null;
+}
+
 export default function AdminShopsPage() {
   const [shops, setShops] = useState<ShopRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -73,12 +78,19 @@ export default function AdminShopsPage() {
   const [bulkRunning, setBulkRunning] = useState(false);
 
   const fetchShops = useCallback(async () => {
-    const res = await fetch('/api/admin/shops');
-    if (res.ok) setShops(await res.json());
-    setLoading(false);
+    const nextShops = await loadShops();
+    if (nextShops) setShops(nextShops);
   }, []);
 
-  useEffect(() => { fetchShops(); }, [fetchShops]);
+  useEffect(() => {
+    let cancelled = false;
+    loadShops().then((nextShops) => {
+      if (cancelled) return;
+      if (nextShops) setShops(nextShops);
+      setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const filtered = useMemo(() => {
     if (!debouncedSearch) return shops;

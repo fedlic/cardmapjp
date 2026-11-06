@@ -10,6 +10,20 @@ export function createServerClient() {
   );
 }
 
+/** Anonymous server client for public reads; RLS remains in force. */
+export function createPublicServerClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    }
+  );
+}
+
 /** Cookie-aware client that carries the user's JWT (for auth) */
 export async function createAuthServerClient() {
   const cookieStore = await cookies();
