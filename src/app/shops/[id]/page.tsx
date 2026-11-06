@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { createServerClient } from '@/lib/supabase/server';
+import { createPublicServerClient } from '@/lib/supabase/server';
 import ShopDetailContent from '@/components/ShopDetail/ShopDetailContent';
 import type { Shop, ShopRow, ShopInventory, Review, GoogleReview, OpenHours } from '@/types';
 
@@ -12,7 +12,7 @@ interface PageProps {
 }
 
 const getShop = cache(async (id: string) => {
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
   const { data, error } = await supabase
     .from('shops_with_coords')
     .select('*')
@@ -23,7 +23,7 @@ const getShop = cache(async (id: string) => {
 });
 
 export async function generateStaticParams() {
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
   const { data } = await supabase
     .from('shops_with_coords')
     .select('id')
@@ -100,7 +100,7 @@ function buildJsonLd(shop: Shop) {
 
 export default async function ShopDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
 
   const [row, inventoryResult, reviewsResult, googleReviewsResult] = await Promise.all([
     getShop(id),

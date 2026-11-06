@@ -15,6 +15,11 @@ import {
 import { useDebounce } from '@/hooks/useDebounce';
 import type { AdminUser } from '@/types';
 
+async function loadMembers(): Promise<AdminUser[] | null> {
+  const response = await fetch('/api/admin/members');
+  return response.ok ? response.json() : null;
+}
+
 export default function AdminMembersPage() {
   const [members, setMembers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,12 +32,19 @@ export default function AdminMembersPage() {
   const [saving, setSaving] = useState(false);
 
   const fetchMembers = useCallback(async () => {
-    const res = await fetch('/api/admin/members');
-    if (res.ok) setMembers(await res.json());
-    setLoading(false);
+    const nextMembers = await loadMembers();
+    if (nextMembers) setMembers(nextMembers);
   }, []);
 
-  useEffect(() => { fetchMembers(); }, [fetchMembers]);
+  useEffect(() => {
+    let cancelled = false;
+    loadMembers().then((nextMembers) => {
+      if (cancelled) return;
+      if (nextMembers) setMembers(nextMembers);
+      setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const filtered = useMemo(() => {
     if (!debouncedSearch) return members;

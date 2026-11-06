@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { createServerClient } from '@/lib/supabase/server';
+import { createPublicServerClient } from '@/lib/supabase/server';
 
 export const revalidate = 3600;
 
@@ -21,10 +21,10 @@ interface BlogPost {
 export async function generateStaticParams() {
   // ビルド時にSupabaseへ接続できない場合は空配列を返し、ISR（revalidate）に委ねる
   try {
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
       return [];
     }
-    const supabase = createServerClient();
+    const supabase = createPublicServerClient();
     const { data } = await supabase.from('blog_posts').select('slug');
     return (data ?? []).map((row: { slug: string }) => ({ slug: row.slug }));
   } catch {
@@ -33,7 +33,7 @@ export async function generateStaticParams() {
 }
 
 async function getPost(slug: string): Promise<BlogPost | null> {
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
   const { data } = await supabase
     .from('blog_posts')
     .select('slug,title,description,content,tags,published_at')

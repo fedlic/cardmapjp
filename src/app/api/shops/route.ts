@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerClient } from '@/lib/supabase/server';
+import { createPublicServerClient } from '@/lib/supabase/server';
 
 const SHOP_LIST_COLUMNS = [
   'id', 'name_jp', 'name_en', 'region_id',
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   const lng = searchParams.get('lng');
   const radius_km = searchParams.get('radius_km');
 
-  const supabase = createServerClient();
+  const supabase = createPublicServerClient();
 
   try {
     if (lat && lng) {

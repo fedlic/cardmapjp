@@ -13,6 +13,10 @@ vi.mock('@supabase/ssr', () => ({
   })),
 }));
 
+vi.mock('@/lib/rate-limit', () => ({
+  requireRateLimit: vi.fn().mockResolvedValue(null),
+}));
+
 import { POST as login } from '@/app/api/admin/login/route';
 import { POST as logout } from '@/app/api/admin/logout/route';
 import { proxy } from './proxy';
