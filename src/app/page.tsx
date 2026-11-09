@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { createPublicServerClient } from '@/lib/supabase/server';
+import AppStoreCta from '@/components/AppStoreCta';
 import ShopListClient from '@/components/ShopListClient';
 import type { Shop, ShopRow } from '@/types';
 
@@ -63,14 +64,17 @@ export default async function HomePage() {
   const shops = (data as unknown as ShopRow[]).map(rowToShop);
 
   return (
-    <Suspense fallback={
-      <div className="px-4 py-6 space-y-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="bg-gray-100 rounded-[10px] h-24 animate-pulse" />
-        ))}
-      </div>
-    }>
-      <ShopListClient shops={shops} />
-    </Suspense>
+    <>
+      <AppStoreCta />
+      <Suspense fallback={
+        <div className="px-4 py-6 space-y-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="bg-gray-100 rounded-[10px] h-24 animate-pulse" />
+          ))}
+        </div>
+      }>
+        <ShopListClient shops={shops} />
+      </Suspense>
+    </>
   );
 }
