@@ -48,6 +48,7 @@ export default async function HomePage() {
     .from('shops_with_coords')
     .select(SHOP_LIST_COLUMNS)
     .eq('is_active', true)
+    .order('google_rating', { ascending: false, nullsFirst: false })
     .order('name_en');
 
   if (error) {
