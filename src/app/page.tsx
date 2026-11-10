@@ -3,25 +3,50 @@ import type { Metadata } from 'next';
 import { createPublicServerClient } from '@/lib/supabase/server';
 import AppStoreCta from '@/components/AppStoreCta';
 import ShopListClient from '@/components/ShopListClient';
+import { sortByWeightedRating } from '@/lib/rating';
 import type { Shop, ShopRow } from '@/types';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: 'Pokemon Card Shops in Akihabara, Tokyo | CardMapJP',
-  description:
-    'Find the best Pokemon card shops in Akihabara, Tokyo. Interactive map with 284+ shops, real-time inventory, English support info, directions, and visitor tips for foreign collectors.',
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    title: 'Pokemon Card Shops in Akihabara, Tokyo | CardMapJP',
-    description:
-      'Interactive map of 284+ Pokemon card shops in Japan. Inventory, English staff info, hours & directions.',
-    type: 'website',
-    url: 'https://cardmapjp.vercel.app',
-  },
-};
+const HOME_TITLE = 'Pokemon Card Shops in Japan | CardMapJP';
+
+/** Active shop count and number of distinct areas. Returns null on any failure. */
+async function getShopAndAreaCounts(): Promise<{ shops: number; areas: number } | null> {
+  try {
+    const supabase = createPublicServerClient();
+    const { data, error } = await supabase
+      .from('shops_with_coords')
+      .select('region_id')
+      .eq('is_active', true);
+    if (error || !data) return null;
+    const rows = data as { region_id: string | null }[];
+    const areas = new Set(rows.map((r) => r.region_id).filter((id): id is string => !!id));
+    return { shops: rows.length, areas: areas.size };
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const counts = await getShopAndAreaCounts();
+  const description = counts
+    ? `Find the best Pokemon card shops across Japan. Interactive map with ${counts.shops} shops in ${counts.areas} areas, English support info, directions, and visitor tips for foreign collectors.`
+    : 'Find the best Pokemon card shops across Japan. Interactive map, English support info, directions, and visitor tips for foreign collectors.';
+
+  return {
+    title: HOME_TITLE,
+    description,
+    alternates: {
+      canonical: '/',
+    },
+    openGraph: {
+      title: HOME_TITLE,
+      description,
+      type: 'website',
+      url: 'https://cardmapjp.vercel.app',
+    },
+  };
+}
 
 const SHOP_LIST_COLUMNS = [
   'id', 'name_jp', 'name_en', 'region_id',
@@ -48,7 +73,6 @@ export default async function HomePage() {
     .from('shops_with_coords')
     .select(SHOP_LIST_COLUMNS)
     .eq('is_active', true)
-    .order('google_rating', { ascending: false, nullsFirst: false })
     .order('name_en');
 
   if (error) {
@@ -62,7 +86,8 @@ export default async function HomePage() {
     );
   }
 
-  const shops = (data as unknown as ShopRow[]).map(rowToShop);
+  // Order by Bayesian-weighted rating so a 5.0 with 2 reviews doesn't outrank a 4.6 with 300.
+  const shops = sortByWeightedRating((data as unknown as ShopRow[]).map(rowToShop));
 
   return (
     <>
