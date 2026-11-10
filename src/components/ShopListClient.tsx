@@ -3,14 +3,15 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { MapPin, X } from 'lucide-react';
+import Link from 'next/link';
+import { MapPin } from 'lucide-react';
 import FilterBar, { getActiveFilters } from '@/components/FilterBar';
 import ShopCard from '@/components/ShopCard';
 import AdBanner from '@/components/AdBanner';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { haversineKm } from '@/lib/geo';
-import { REGION_CENTERS } from '@/lib/regions';
+import { REGION_CENTERS, REGION_CONFIGS } from '@/lib/regions';
 import type { Shop, OpenHours } from '@/types';
 
 function normalizeForSearch(str: string): string {
@@ -129,82 +130,137 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
 
   const toggleMap = useCallback(() => setShowMap((v) => !v), []);
 
+  // Display-only: shop counts per area, derived from the shops the page query
+  // actually returned. Does not affect filtering or ordering.
+  const areaChips = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of shops) counts.set(s.region_id, (counts.get(s.region_id) ?? 0) + 1);
+    return Object.values(REGION_CONFIGS)
+      .map((r) => ({ slug: r.slug, regionId: r.region_id, label: r.name_jp, count: counts.get(r.region_id) ?? 0 }))
+      .filter((r) => r.count > 0)
+      .sort((a, b) => b.count - a.count);
+  }, [shops]);
+
+  const filterBar = (
+    <FilterBar
+      searchQuery={searchQuery}
+      onSearchChange={setSearchQuery}
+      nearMeActive={nearMeActive}
+      nearMeStatus={geoStatus}
+      onNearMeToggle={handleNearMeToggle}
+    />
+  );
+
   return (
     <div className="min-h-[calc(100vh-48px)]">
-      {/* Sticky filter bar */}
-      <div className="sticky top-0 z-30">
-        <FilterBar
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          nearMeActive={nearMeActive}
-          nearMeStatus={geoStatus}
-          onNearMeToggle={handleNearMeToggle}
-        />
-      </div>
-
-      {/* Map toggle + map area */}
-      {showMap && (
-        <div className="h-[40vh] relative">
-          <GoogleMapView
-            key={userLocation ? `${userLocation.lat},${userLocation.lng}` : regionCenter ? `region` : 'default'}
-            shops={filtered.map((f) => f.shop)}
-            initialCenter={userLocation ?? regionCenter}
-            initialZoom={userLocation ? 17 : regionCenter ? 15 : undefined}
-            userLocation={userLocation}
-          />
-          <button
-            onClick={toggleMap}
-            className="absolute top-3 right-3 z-20 bg-white rounded-full p-2 shadow-md"
-          >
-            <X className="size-4 text-gray-600" />
-          </button>
-        </div>
-      )}
-
-      {/* Shop count + map toggle */}
-      <div className="px-4 py-3 flex items-center justify-between border-b border-gray-100">
-        <span className="text-sm text-gray-500">
-          {filtered.length} shops{userLocation ? ' nearby' : ''}
-        </span>
-        <button
-          onClick={toggleMap}
-          className="flex items-center gap-1.5 text-sm font-medium text-[#E3350D]"
-        >
-          <MapPin className="size-4" />
-          {showMap ? 'Hide Map' : 'Show Map'}
-        </button>
-      </div>
-
-      {/* Shop list */}
-      <div className="px-4 py-3 space-y-3 pb-20">
-        {sorted.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-12">
-            No shops match your filters.
-          </p>
+      {/* Map card with floating search pill */}
+      <div className="px-4 pt-1">
+        {showMap ? (
+          <div className="home-map relative h-[44vh] min-h-[320px] rounded-[28px] overflow-hidden bg-[#EDEDE6] shadow-[0_12px_32px_rgba(16,16,20,0.12)]">
+            {/* isolate keeps Leaflet's pane z-indexes below the overlays */}
+            <div className="absolute inset-0 isolate z-0">
+              <GoogleMapView
+                key={userLocation ? `${userLocation.lat},${userLocation.lng}` : regionCenter ? `region` : 'default'}
+                shops={filtered.map((f) => f.shop)}
+                initialCenter={userLocation ?? regionCenter}
+                initialZoom={userLocation ? 17 : regionCenter ? 15 : undefined}
+                userLocation={userLocation}
+              />
+            </div>
+            <div className="absolute top-3.5 inset-x-3.5 z-10">{filterBar}</div>
+            <div className="absolute left-3.5 bottom-3.5 z-10 rounded-[14px] bg-[#101014]/90 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm pointer-events-none">
+              全国 <span className="text-[#FFCB05]">{shops.length}</span> 店舗を掲載中
+            </div>
+          </div>
         ) : (
-          <>
-            {visibleItems.map(({ shop, isOpen, distance }, index) => (
-              <div key={shop.id}>
-                <ShopCard
-                  shop={shop}
-                  isOpen={isOpen ?? undefined}
-                  distance={distance}
-                />
-                {(index === 4 || index === 14) && (
-                  <div className="my-3">
-                    <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED || "6624319605"} format="auto" />
-                  </div>
-                )}
-              </div>
-            ))}
-            {hasMore && (
-              <div ref={sentinelRef} className="flex justify-center py-4">
-                <div className="w-5 h-5 border-2 border-gray-200 border-t-[#E3350D] rounded-full animate-spin" />
-              </div>
-            )}
-          </>
+          filterBar
         )}
       </div>
+
+      {/* Areas */}
+      {areaChips.length > 0 && (
+        <section className="mt-7">
+          <div className="px-4 mb-3 flex items-baseline justify-between">
+            <h2 className="text-[19px] font-black tracking-tight text-[#101014]">エリアから探す</h2>
+            <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#B5B5BC]">AREAS</span>
+          </div>
+          <div className="flex gap-2 px-4 overflow-x-auto scrollbar-hide">
+            {areaChips.map((a) => {
+              const on = regionParam === a.slug || regionParam === a.regionId;
+              return (
+                <Link
+                  key={a.slug}
+                  href={`/regions/${a.slug}`}
+                  className={`shrink-0 rounded-full border-[1.5px] px-4 py-2 text-[13px] font-bold transition-colors ${
+                    on
+                      ? 'bg-[#101014] border-[#101014] text-white'
+                      : 'bg-white border-[#E6E6E0] text-[#101014] hover:border-[#101014]/30'
+                  }`}
+                >
+                  {a.label}
+                  <span className={`ml-1 text-[11px] ${on ? 'text-[#FFCB05]' : 'text-[#E3350D]'}`}>{a.count}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Shop list */}
+      <section className="mt-7">
+        <div className="px-4 mb-3 flex items-baseline justify-between gap-3">
+          <div className="flex items-baseline gap-2 min-w-0">
+            <h2 className="text-[19px] font-black tracking-tight text-[#101014] shrink-0">
+              {userLocation ? '近くのお店' : '評価の高いお店'}
+            </h2>
+            <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#B5B5BC] truncate">
+              {userLocation ? 'NEARBY' : 'TOP RATED'}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="text-xs font-semibold text-[#8B8B93]">
+              {filtered.length} shops{userLocation ? ' nearby' : ''}
+            </span>
+            <button
+              onClick={toggleMap}
+              className="flex items-center gap-1 text-xs font-bold text-[#E3350D]"
+            >
+              <MapPin className="size-3.5" />
+              {showMap ? 'Hide Map' : 'Show Map'}
+            </button>
+          </div>
+        </div>
+
+        <div className="px-4 space-y-3 pb-8">
+          {sorted.length === 0 ? (
+            <p className="text-sm text-[#8B8B93] text-center py-12">
+              No shops match your filters.
+            </p>
+          ) : (
+            <>
+              {visibleItems.map(({ shop, isOpen, distance }, index) => (
+                <div key={shop.id}>
+                  <ShopCard
+                    shop={shop}
+                    isOpen={isOpen ?? undefined}
+                    distance={distance}
+                  />
+                  {(index === 4 || index === 14) && (
+                    <div className="my-3">
+                      <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED || "6624319605"} format="auto" />
+                    </div>
+                  )}
+                </div>
+              ))}
+              {hasMore && (
+                <div ref={sentinelRef} className="flex justify-center py-4">
+                  <div className="w-5 h-5 border-2 border-gray-200 border-t-[#E3350D] rounded-full animate-spin" />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
