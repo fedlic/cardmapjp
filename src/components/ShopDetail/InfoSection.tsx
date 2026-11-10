@@ -99,6 +99,10 @@ export default function InfoSection({ shop }: InfoSectionProps) {
 export function OfficialLinks({ shop }: InfoSectionProps) {
   if (!shop.website_url && !shop.twitter_handle) return null;
 
+  // DB stores twitter_handle with a leading "@"; normalize so the label
+  // shows a single "@" and the href has none.
+  const twitterHandle = shop.twitter_handle?.replace(/^@+/, '');
+
   const pill =
     'flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-[#E6E6E0] bg-white px-5 text-[14px] font-bold text-[#101014] transition-colors hover:border-[#101014]/30';
 
@@ -112,9 +116,9 @@ export function OfficialLinks({ shop }: InfoSectionProps) {
             Website
           </a>
         )}
-        {shop.twitter_handle && (
-          <a href={`https://x.com/${shop.twitter_handle}`} target="_blank" rel="noopener noreferrer" className={pill}>
-            @{shop.twitter_handle}
+        {twitterHandle && (
+          <a href={`https://x.com/${twitterHandle}`} target="_blank" rel="noopener noreferrer" className={pill}>
+            @{twitterHandle}
           </a>
         )}
       </div>
