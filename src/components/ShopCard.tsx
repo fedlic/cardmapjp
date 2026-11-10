@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { REGION_CONFIGS } from '@/lib/regions';
+import { REGION_CONFIGS, getRegionIds } from '@/lib/regions';
 import type { Shop } from '@/types';
 
 interface ShopCardProps {
@@ -20,7 +20,7 @@ function formatWalkTime(km: number): string {
 
 // Region name lookup (static config) for the meta line.
 const REGION_NAME_BY_ID: Record<string, string> = Object.fromEntries(
-  Object.values(REGION_CONFIGS).map((r) => [r.region_id, r.name_jp]),
+  Object.values(REGION_CONFIGS).flatMap((r) => getRegionIds(r).map((id) => [id, r.name_jp] as const)),
 );
 
 // Decorative thumbnail gradients, picked deterministically from the shop id.

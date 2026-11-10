@@ -1,122 +1,160 @@
+import Link from 'next/link';
 import { createPublicServerClient } from '@/lib/supabase/server';
-import { REGION_CONFIGS } from '@/lib/regions';
+import { REGION_CONFIGS, getRegionIds } from '@/lib/regions';
+import { CARD_CLASS } from '@/components/ShopDetail/SectionHeading';
 
 export const revalidate = 300;
 
-interface RegionItem {
-  name: string;
-  slug: string;
-  city: string;
-  status: 'live' | 'coming';
-  hasLandingPage?: boolean;
+interface RegionShopRow {
+  region_id: string | null;
+  name_en: string;
+  google_rating: number | null;
+  google_review_count: number | null;
 }
 
-// Editorial info only. Shop counts come from the DB (see getShopCountsByRegion).
-const REGIONS: RegionItem[] = [
-  { name: 'Akihabara', slug: 'akihabara', city: 'Tokyo', status: 'live', hasLandingPage: true },
-  { name: 'Ikebukuro', slug: 'ikebukuro', city: 'Tokyo', status: 'live' },
-  { name: 'Shibuya', slug: 'shibuya', city: 'Tokyo', status: 'live' },
-  { name: 'Shinjuku', slug: 'shinjuku', city: 'Tokyo', status: 'live' },
-  { name: 'Nakano', slug: 'nakano', city: 'Tokyo', status: 'live' },
-  { name: 'Tachikawa', slug: 'tachikawa', city: 'Tokyo', status: 'live' },
-  { name: 'Machida', slug: 'machida', city: 'Tokyo', status: 'live' },
-  { name: 'Yokohama', slug: 'yokohama', city: 'Kanagawa', status: 'live' },
-  { name: 'Omiya', slug: 'omiya', city: 'Saitama', status: 'live' },
-  { name: 'Chiba', slug: 'chiba', city: 'Chiba', status: 'live' },
-  { name: 'Nipponbashi', slug: 'nipponbashi', city: 'Osaka', status: 'live', hasLandingPage: true },
-  { name: 'Teramachi / Kawaramachi', slug: 'kyoto', city: 'Kyoto', status: 'live' },
-  { name: 'Sannomiya', slug: 'kobe', city: 'Kobe', status: 'live' },
-  { name: 'Osu', slug: 'osu', city: 'Nagoya', status: 'live', hasLandingPage: true },
-  { name: 'Niigata', slug: 'niigata', city: 'Niigata', status: 'live' },
-  { name: 'Kanazawa', slug: 'kanazawa', city: 'Kanazawa', status: 'live' },
-  { name: 'Tenjin / Hakata', slug: 'tenjin-hakata', city: 'Fukuoka', status: 'live', hasLandingPage: true },
-  { name: 'Kumamoto', slug: 'kumamoto', city: 'Kumamoto', status: 'live' },
-  { name: 'Naha', slug: 'naha', city: 'Okinawa', status: 'live' },
-  { name: 'Hiroshima', slug: 'hiroshima', city: 'Hiroshima', status: 'live' },
-  { name: 'Okayama', slug: 'okayama', city: 'Okayama', status: 'live' },
-  { name: 'Sapporo', slug: 'sapporo', city: 'Hokkaido', status: 'live' },
-  { name: 'Sendai', slug: 'sendai', city: 'Miyagi', status: 'live' },
-];
+interface RegionStats {
+  count: number;
+  top: { name_en: string; rating: number; reviews: number } | null;
+  avgRating: number | null;
+}
 
-/** Active shop count per region_id. Returns null on any failure. */
-async function getShopCountsByRegion(): Promise<Map<string, number> | null> {
+/** Active shops (aggregation columns only). Returns null on any failure. */
+async function getActiveShopRows(): Promise<RegionShopRow[] | null> {
   try {
     const supabase = createPublicServerClient();
     const { data, error } = await supabase
       .from('shops_with_coords')
-      .select('region_id')
+      .select('region_id, name_en, google_rating, google_review_count')
       .eq('is_active', true);
     if (error || !data) return null;
-    const counts = new Map<string, number>();
-    for (const row of data as { region_id: string | null }[]) {
-      if (!row.region_id) continue;
-      counts.set(row.region_id, (counts.get(row.region_id) ?? 0) + 1);
-    }
-    return counts;
+    return data as RegionShopRow[];
   } catch {
     return null;
   }
 }
 
-export default async function RegionsPage() {
-  const counts = await getShopCountsByRegion();
-  const countFor = (slug: string): number | undefined => {
-    if (!counts) return undefined;
-    const regionId = REGION_CONFIGS[slug]?.region_id;
-    return regionId ? counts.get(regionId) ?? 0 : undefined;
+function computeStats(rows: RegionShopRow[], ids: Set<string>): RegionStats {
+  let count = 0;
+  let top: RegionStats['top'] = null;
+  let ratingSum = 0;
+  let ratedCount = 0;
+  for (const row of rows) {
+    if (!row.region_id || !ids.has(row.region_id)) continue;
+    count += 1;
+    if (row.google_rating != null) {
+      ratingSum += row.google_rating;
+      ratedCount += 1;
+      const reviews = row.google_review_count ?? 0;
+      if (
+        !top ||
+        reviews > top.reviews ||
+        (reviews === top.reviews && row.google_rating > top.rating)
+      ) {
+        top = { name_en: row.name_en, rating: row.google_rating, reviews };
+      }
+    }
+  }
+  return {
+    count,
+    top,
+    avgRating: ratedCount > 0 ? Math.round((ratingSum / ratedCount) * 10) / 10 : null,
   };
+}
 
+export default async function RegionsPage() {
+  const rows = await getActiveShopRows();
+
+  // Header totals: unchanged calculation (active shops with a region_id, and
+  // the number of distinct region_ids that have shops).
   let totalShops = 0;
   let areaCount = 0;
-  if (counts) {
+  if (rows) {
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      if (!row.region_id) continue;
+      counts.set(row.region_id, (counts.get(row.region_id) ?? 0) + 1);
+    }
     for (const n of counts.values()) {
       totalShops += n;
       if (n > 0) areaCount += 1;
     }
   }
 
-  return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Regions</h1>
-      <p className="text-gray-500 mb-6">
-        {counts
-          ? `Explore Pokemon card shopping districts across Japan — ${totalShops} shops in ${areaCount} areas.`
-          : 'Explore Pokemon card shopping districts across Japan.'}
-      </p>
+  const regions = Object.values(REGION_CONFIGS)
+    .map((config) => ({
+      config,
+      stats: rows ? computeStats(rows, new Set(getRegionIds(config))) : null,
+    }))
+    .sort((a, b) => (b.stats?.count ?? 0) - (a.stats?.count ?? 0));
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {REGIONS.map((r) => ({ ...r, shops: countFor(r.slug) })).map((region) => (
-          <div
-            key={region.slug}
-            className={`bg-white rounded-lg border p-4 shadow-sm ${
-              region.status === 'live' ? 'border-gray-200' : 'border-gray-100 opacity-60'
-            }`}
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="font-semibold text-gray-900">{region.name}</h2>
-                <p className="text-sm text-gray-400">{region.city}</p>
-              </div>
-              {region.status === 'live' && region.shops != null && region.shops > 0 && (
-                <span className="text-xs font-medium bg-[#E3350D] text-white rounded-full px-2.5 py-0.5">
-                  {region.shops}
-                </span>
-              )}
-            </div>
-            {region.status === 'live' && (
-              <div className="flex items-center gap-3 mt-3">
-                <a href={`/?region=${region.slug}`} className="text-sm text-[#E3350D] hover:underline font-medium">
-                  View on Map
-                </a>
-                {region.hasLandingPage && (
-                  <a href={`/regions/${region.slug}`} className="text-sm text-gray-400 hover:text-gray-600">
-                    Guide
-                  </a>
+  return (
+    <div className="min-h-[calc(100vh-48px)] bg-[#FAFAF7]">
+      <div className="max-w-3xl mx-auto px-4 pt-6 pb-10">
+        <div className="mb-1 flex items-baseline justify-between gap-3">
+          <h1 className="text-[20px] font-extrabold tracking-tight text-[#101014]">Regions</h1>
+          <span className="shrink-0 text-[9px] font-extrabold tracking-[0.2em] text-[#B5B5BC]">AREAS</span>
+        </div>
+        <p className="mb-5 text-[13px] font-semibold text-[#8B8B93]">
+          {rows
+            ? `Explore Pokemon card shopping districts across Japan — ${totalShops} shops in ${areaCount} areas.`
+            : 'Explore Pokemon card shopping districts across Japan.'}
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {regions.map(({ config, stats }) => (
+            <div key={config.slug} className={`${CARD_CLASS} flex flex-col p-4`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-[17px] font-extrabold leading-snug text-[#101014] truncate">
+                    {config.name_en}
+                  </h2>
+                  <p className="text-[12px] font-semibold text-[#8B8B93] truncate">
+                    {config.name_jp} ・ {config.city}
+                  </p>
+                </div>
+                {stats && stats.count > 0 && (
+                  <span className="shrink-0 rounded-full bg-[#E3350D] px-2.5 py-0.5 text-[11.5px] font-extrabold text-white">
+                    {stats.count}
+                  </span>
                 )}
               </div>
-            )}
-          </div>
-        ))}
+
+              {stats?.top && (
+                <div className="mt-3 min-w-0">
+                  <p className="text-[9px] font-extrabold tracking-[0.2em] text-[#B5B5BC]">
+                    TOP RATED
+                    {stats.avgRating != null && (
+                      <span className="ml-2 tracking-normal text-[11px] font-semibold text-[#8B8B93]">
+                        Avg ★ {stats.avgRating.toFixed(1)}
+                      </span>
+                    )}
+                  </p>
+                  <div className="mt-1 flex items-center gap-2 min-w-0">
+                    <span className="min-w-0 truncate text-[12.5px] font-bold text-[#101014]">
+                      {stats.top.name_en}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-[#FFF3D1] px-2 py-0.5 text-[11.5px] font-extrabold text-[#8A6100]">
+                      ★ {stats.top.rating}
+                      {stats.top.reviews ? ` (${stats.top.reviews})` : ''}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-auto flex items-center gap-4 pt-3">
+                <a href={`/?region=${config.slug}`} className="text-[13px] font-bold text-[#E3350D] hover:underline">
+                  View on Map
+                </a>
+                <Link
+                  href={`/regions/${config.slug}`}
+                  className="text-[13px] font-bold text-[#8B8B93] hover:text-[#101014]"
+                >
+                  Guide →
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
