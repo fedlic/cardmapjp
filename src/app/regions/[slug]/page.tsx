@@ -2,8 +2,10 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicServerClient } from '@/lib/supabase/server';
-import { ALL_REGION_SLUGS, getRegionConfig } from '@/lib/regions';
+import { ALL_REGION_SLUGS, getRegionConfig, getRegionIds } from '@/lib/regions';
+import { sortByWeightedRating } from '@/lib/rating';
 import AdBanner from '@/components/AdBanner';
+import SectionHeading, { CARD_CLASS } from '@/components/ShopDetail/SectionHeading';
 import type { ShopRow } from '@/types';
 
 export const revalidate = 3600;
@@ -42,6 +44,14 @@ const SHOP_COLUMNS = [
   'open_hours', 'ai_summary',
 ].join(',');
 
+function Tag({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-block text-[10.5px] font-bold rounded-[7px] px-2 py-1 bg-[#F4F4F0] text-[#55555E]">
+      {children}
+    </span>
+  );
+}
+
 export default async function RegionPage({ params }: PageProps) {
   const { slug } = await params;
   const config = getRegionConfig(slug);
@@ -51,11 +61,10 @@ export default async function RegionPage({ params }: PageProps) {
   const { data } = await supabase
     .from('shops_with_coords')
     .select(SHOP_COLUMNS)
-    .eq('region_id', config.region_id)
-    .eq('is_active', true)
-    .order('google_rating', { ascending: false, nullsFirst: false });
+    .in('region_id', getRegionIds(config))
+    .eq('is_active', true);
 
-  const shops = (data ?? []) as unknown as ShopRow[];
+  const shops = sortByWeightedRating((data ?? []) as unknown as ShopRow[]);
   const englishShops = shops.filter((s) => s.english_staff);
   const topRated = shops.filter((s) => s.google_rating && s.google_rating >= 4.5);
 
@@ -71,108 +80,151 @@ export default async function RegionPage({ params }: PageProps) {
     })),
   };
 
+  const categories = [
+    { label: 'Booster Boxes', count: shops.filter((s) => s.sells_booster_box).length },
+    { label: 'Singles', count: shops.filter((s) => s.sells_singles).length },
+    { label: 'PSA Graded', count: shops.filter((s) => s.sells_psa_graded).length },
+    { label: 'Vintage', count: shops.filter((s) => s.sells_vintage).length },
+    { label: 'English Cards', count: shops.filter((s) => s.sells_english_cards).length },
+    { label: 'Oripa', count: shops.filter((s) => s.sells_oripa).length },
+  ];
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className="max-w-3xl mx-auto">
-        {/* Hero */}
-        <div className="bg-[#E3350D] text-white px-4 py-8">
-          <Link href="/regions" className="text-white/70 text-sm hover:text-white">&larr; All regions</Link>
-          <h1 className="text-3xl font-bold mt-2">Best Pokemon Card Shops in {config.name_en}</h1>
-          <p className="text-white/80 mt-2 text-lg">{config.hero_subtitle}</p>
-          <div className="flex flex-wrap gap-2 mt-4 text-sm">
-            <span className="bg-white/20 rounded-full px-3 py-1">{shops.length} Shops</span>
-            <span className="bg-white/20 rounded-full px-3 py-1">{englishShops.length} EN Staff</span>
-            <span className="bg-white/20 rounded-full px-3 py-1">{topRated.length} Top Rated</span>
-          </div>
-          <Link href={`/?region=${slug}`}
-            className="inline-block mt-4 bg-white text-[#E3350D] font-semibold rounded-lg px-5 py-2 text-sm hover:bg-white/90 transition">
-            Open Interactive Map
-          </Link>
-        </div>
-
-        <div className="px-4 py-8">
-          {/* Article */}
-          <article className="prose prose-sm max-w-none mb-8">
-            <h2 className="text-xl font-bold text-gray-900">Why {config.name_en} for Pokemon Cards?</h2>
-            {config.why_paragraphs.map((p, i) => <p key={i} className="text-gray-600">{p}</p>)}
-
-            <h2 className="text-xl font-bold text-gray-900 mt-6">Getting to {config.name_en}</h2>
-            <ul className="text-gray-600">
-              {config.getting_there.map((t) => (
-                <li key={t.line}><span className="font-medium text-gray-900">{t.line}</span>{t.station ? ` - ${t.station}. ` : ' - '}{t.detail}</li>
-              ))}
-            </ul>
-
-            <h2 className="text-xl font-bold text-gray-900 mt-6">Tips for Foreign Visitors</h2>
-            <ul className="text-gray-600">
-              {config.tips.map((tip) => (
-                <li key={tip.title}><span className="font-medium text-gray-900">{tip.title}</span> - {tip.body}</li>
-              ))}
-            </ul>
-
-            <h2 className="text-xl font-bold text-gray-900 mt-6">What You Can Find</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 not-prose mt-3">
-              {[
-                { label: 'Booster Boxes', count: shops.filter((s) => s.sells_booster_box).length },
-                { label: 'Singles', count: shops.filter((s) => s.sells_singles).length },
-                { label: 'PSA Graded', count: shops.filter((s) => s.sells_psa_graded).length },
-                { label: 'Vintage', count: shops.filter((s) => s.sells_vintage).length },
-                { label: 'English Cards', count: shops.filter((s) => s.sells_english_cards).length },
-                { label: 'Oripa', count: shops.filter((s) => s.sells_oripa).length },
-              ].map((cat) => (
-                <div key={cat.label} className="bg-gray-50 rounded-lg p-3 text-center">
-                  <p className="text-lg font-bold text-[#E3350D]">{cat.count}</p>
-                  <p className="text-xs text-gray-400">{cat.label}</p>
-                </div>
-              ))}
+      <div className="min-h-[calc(100vh-48px)] bg-[#FAFAF7]">
+        <div className="max-w-3xl mx-auto px-4 pt-4 pb-10">
+          {/* Hero */}
+          <div className={`${CARD_CLASS} overflow-hidden`}>
+            <div className="h-1.5 bg-[#E3350D]" />
+            <div className="p-5">
+              <Link href="/regions" className="text-[12px] font-bold text-[#8B8B93] hover:text-[#101014]">
+                &larr; All regions
+              </Link>
+              <h1 className="mt-2 text-[26px] font-black leading-tight tracking-tight text-[#101014]">
+                Best Pokemon Card Shops in {config.name_en}
+              </h1>
+              <p className="mt-2 text-[14px] font-semibold text-[#8B8B93]">{config.hero_subtitle}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <span className="rounded-full bg-[#FFF3D1] px-3 py-1 text-[12px] font-extrabold text-[#8A6100]">
+                  {shops.length} Shops
+                </span>
+                <span className="rounded-full bg-[#F4F4F0] px-3 py-1 text-[12px] font-extrabold text-[#55555E]">
+                  {englishShops.length} EN Staff
+                </span>
+                <span className="rounded-full bg-[#F4F4F0] px-3 py-1 text-[12px] font-extrabold text-[#55555E]">
+                  {topRated.length} Top Rated
+                </span>
+              </div>
+              <Link
+                href={`/?region=${slug}`}
+                className="mt-5 inline-block rounded-full bg-[#101014] px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#2A2A33]"
+              >
+                Open Interactive Map
+              </Link>
             </div>
+          </div>
+
+          {/* Article */}
+          <article className="mt-8 space-y-8">
+            <section>
+              <SectionHeading title={`Why ${config.name_en} for Pokemon Cards?`} label="WHY HERE" />
+              <div className={`${CARD_CLASS} space-y-3 p-5`}>
+                {config.why_paragraphs.map((p, i) => (
+                  <p key={i} className="text-[14px] leading-relaxed text-[#55555E]">{p}</p>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <SectionHeading title={`Getting to ${config.name_en}`} label="ACCESS" />
+              <ul className={`${CARD_CLASS} divide-y divide-[#EEEEE8] px-5`}>
+                {config.getting_there.map((t, i) => (
+                  <li key={i} className="py-3.5 text-[14px] leading-relaxed text-[#55555E]">
+                    <span className="font-bold text-[#101014]">{t.line}</span>
+                    {t.station ? ` - ${t.station}. ` : ' - '}
+                    {t.detail}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <SectionHeading title="Tips for Foreign Visitors" label="TIPS" />
+              <ul className={`${CARD_CLASS} divide-y divide-[#EEEEE8] px-5`}>
+                {config.tips.map((tip, i) => (
+                  <li key={i} className="py-3.5 text-[14px] leading-relaxed text-[#55555E]">
+                    <span className="font-bold text-[#101014]">{tip.title}</span> - {tip.body}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <SectionHeading title="What You Can Find" label="CATEGORIES" />
+              <div className={`${CARD_CLASS} grid grid-cols-2 sm:grid-cols-3 gap-px overflow-hidden bg-[#EEEEE8]`}>
+                {categories.map((cat) => (
+                  <div key={cat.label} className="bg-white px-3 py-4 text-center">
+                    <p className="text-[26px] font-black leading-none text-[#E3350D]">{cat.count}</p>
+                    <p className="mt-1.5 text-[11px] font-bold text-[#8B8B93]">{cat.label}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
           </article>
 
           {/* Ad */}
-          <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || "3579353861"} format="auto" className="mb-8" />
+          <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || "3579353861"} format="auto" className="my-8" />
 
           {/* Shop listing */}
-          <h2 className="text-xl font-bold text-gray-900 mb-4">All {shops.length} Shops in {config.name_en}</h2>
-          <div className="space-y-3">
-            {shops.map((shop, idx) => (
-              <a key={shop.id} href={`/shops/${shop.id}`} className="block">
-                <div className="bg-white rounded-lg border border-gray-100 p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-300 font-mono">#{idx + 1}</span>
-                        <h3 className="font-semibold text-sm text-gray-900 truncate">{shop.name_en}</h3>
+          <section>
+            <SectionHeading title={`All ${shops.length} Shops in ${config.name_en}`} label="SHOPS" />
+            <div className="space-y-3">
+              {shops.map((shop, idx) => (
+                <a key={shop.id} href={`/shops/${shop.id}`} className="block">
+                  <div className={`${CARD_CLASS} p-4 transition-shadow hover:shadow-[0_8px_24px_rgba(16,16,20,0.09)]`}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-extrabold text-[#B5B5BC]">#{idx + 1}</span>
+                          <h3 className="truncate text-[16px] font-extrabold leading-snug text-[#101014]">{shop.name_en}</h3>
+                        </div>
+                        <p className="truncate text-[12px] font-semibold text-[#8B8B93]">
+                          {shop.name_jp} &middot; {shop.address_en}
+                        </p>
                       </div>
-                      <p className="text-xs text-gray-400 truncate ml-6">{shop.name_jp} &middot; {shop.address_en}</p>
+                      {shop.google_rating && (
+                        <span className="shrink-0 rounded-full bg-[#FFF3D1] px-2 py-0.5 text-[11.5px] font-extrabold text-[#8A6100]">
+                          ★ {shop.google_rating}
+                          {shop.google_review_count ? ` (${shop.google_review_count})` : ''}
+                        </span>
+                      )}
                     </div>
-                    {shop.google_rating && (
-                      <div className="flex items-center gap-1 shrink-0 text-sm">
-                        <span className="text-[#FFCB05]">&#9733;</span>
-                        <span className="font-medium text-gray-900">{shop.google_rating}</span>
+                    {shop.ai_summary && (
+                      <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-[#8B8B93]">{shop.ai_summary}</p>
+                    )}
+                    {(shop.english_staff || shop.beginner_friendly || shop.sells_psa_graded || shop.sells_vintage || shop.sells_english_cards) && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {shop.english_staff && <Tag>EN Staff</Tag>}
+                        {shop.beginner_friendly && <Tag>Beginner</Tag>}
+                        {shop.sells_psa_graded && <Tag>PSA</Tag>}
+                        {shop.sells_vintage && <Tag>Vintage</Tag>}
+                        {shop.sells_english_cards && <Tag>EN Cards</Tag>}
                       </div>
                     )}
                   </div>
-                  {shop.ai_summary && (
-                    <p className="text-xs text-gray-400 mt-2 line-clamp-2 ml-6">{shop.ai_summary}</p>
-                  )}
-                  <div className="flex flex-wrap gap-1 mt-2 ml-6">
-                    {shop.english_staff && <span className="text-[9px] font-medium bg-[#DBEAFE] text-[#1D4ED8] rounded px-1.5 py-0.5">EN Staff</span>}
-                    {shop.beginner_friendly && <span className="text-[9px] font-medium bg-[#CCFBF1] text-[#0F766E] rounded px-1.5 py-0.5">Beginner</span>}
-                    {shop.sells_psa_graded && <span className="text-[9px] font-medium bg-[#EDE9FE] text-[#5B21B6] rounded px-1.5 py-0.5">PSA</span>}
-                    {shop.sells_vintage && <span className="text-[9px] font-medium bg-gray-100 text-gray-500 rounded px-1.5 py-0.5">Vintage</span>}
-                    {shop.sells_english_cards && <span className="text-[9px] font-medium bg-gray-100 text-gray-500 rounded px-1.5 py-0.5">EN Cards</span>}
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
+                </a>
+              ))}
+            </div>
+          </section>
 
           {/* Bottom CTA */}
-          <div className="text-center mt-8 mb-4">
-            <a href={`/?region=${slug}`}
-              className="inline-block bg-[#E3350D] text-white font-semibold rounded-lg px-6 py-3 hover:bg-[#c42d0b] transition">
+          <div className="mt-8 mb-4 text-center">
+            <a
+              href={`/?region=${slug}`}
+              className="inline-block rounded-full bg-[#101014] px-6 py-3 text-[14px] font-bold text-white transition hover:bg-[#2A2A33]"
+            >
               Explore All Shops on the Map
             </a>
           </div>
