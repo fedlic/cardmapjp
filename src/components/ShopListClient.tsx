@@ -12,6 +12,7 @@ import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { haversineKm } from '@/lib/geo';
 import { REGION_CENTERS, REGION_CONFIGS } from '@/lib/regions';
+import type { MapBounds } from '@/components/GoogleMapView';
 import type { Shop, OpenHours } from '@/types';
 
 function normalizeForSearch(str: string): string {
@@ -113,22 +114,63 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
     }));
   }, [shops, activeFilters, regionParam, userLocation, searchQuery]);
 
+  // Stable array for the map: only changes when `filtered` changes, so list-only
+  // state (e.g. mapBounds) never re-creates the map.
+  const mapShops = useMemo(() => filtered.map((f) => f.shop), [filtered]);
+
+  // In near-me mode the map stays anchored on the user; fitting to nationwide
+  // filter results would yank the view away from them.
+  const fitToResults =
+    !userLocation && (Boolean(regionParam) || searchQuery.trim() !== '' || activeFilters.size > 0);
+
+  // Visible map viewport. Display-only: drives the list, never fed back into the map.
+  const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
+  const handleBoundsChange = useCallback((next: MapBounds) => {
+    setMapBounds((prev) => {
+      if (
+        prev &&
+        Math.abs(prev.north - next.north) < 1e-6 &&
+        Math.abs(prev.south - next.south) < 1e-6 &&
+        Math.abs(prev.east - next.east) < 1e-6 &&
+        Math.abs(prev.west - next.west) < 1e-6
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
+
+  const boundsActive = showMap && mapBounds !== null;
+
+  const inView = useMemo(() => {
+    if (!boundsActive || !mapBounds) return filtered;
+    const { north, south, east, west } = mapBounds;
+    return filtered.filter(({ shop }) => {
+      const { lat, lng } = shop.location;
+      return lat <= north && lat >= south && lng <= east && lng >= west;
+    });
+  }, [filtered, boundsActive, mapBounds]);
+
   const sorted = useMemo(() => {
-    const items = [...filtered];
+    const items = [...inView];
     if (userLocation) {
       items.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
     }
     // Push closed shops to bottom
     items.sort((a, b) => Number(a.shop.is_closed || false) - Number(b.shop.is_closed || false));
     return items;
-  }, [filtered, userLocation]);
+  }, [inView, userLocation]);
 
   const { visibleItems, sentinelRef, hasMore } = useInfiniteScroll({
     items: sorted,
     pageSize: 20,
   });
 
-  const toggleMap = useCallback(() => setShowMap((v) => !v), []);
+  const toggleMap = useCallback(() => {
+    setShowMap((v) => !v);
+    // Drop the old viewport; a re-shown map reports fresh bounds on creation.
+    setMapBounds(null);
+  }, []);
 
   // Display-only: shop counts per area, derived from the shops the page query
   // actually returned. Does not affect filtering or ordering.
@@ -161,10 +203,12 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
             <div className="absolute inset-0 isolate z-0">
               <GoogleMapView
                 key={userLocation ? `${userLocation.lat},${userLocation.lng}` : regionCenter ? `region` : 'default'}
-                shops={filtered.map((f) => f.shop)}
+                shops={mapShops}
                 initialCenter={userLocation ?? regionCenter}
                 initialZoom={userLocation ? 17 : regionCenter ? 15 : undefined}
                 userLocation={userLocation}
+                fitToResults={fitToResults}
+                onBoundsChange={handleBoundsChange}
               />
             </div>
             <div className="absolute top-3.5 inset-x-3.5 z-10">{filterBar}</div>
@@ -211,15 +255,17 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
         <div className="px-4 mb-3 flex items-baseline justify-between gap-3">
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="text-[19px] font-black tracking-tight text-[#101014] shrink-0">
-              {userLocation ? '近くのお店' : '評価の高いお店'}
+              {userLocation ? '近くのお店' : boundsActive ? 'このエリアのお店' : '評価の高いお店'}
             </h2>
             <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#B5B5BC] truncate">
-              {userLocation ? 'NEARBY' : 'TOP RATED'}
+              {userLocation ? 'NEARBY' : boundsActive ? 'IN THIS AREA' : 'TOP RATED'}
             </span>
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <span className="text-xs font-semibold text-[#8B8B93]">
-              {filtered.length} shops{userLocation ? ' nearby' : ''}
+              {boundsActive
+                ? `このエリアに ${inView.length} 店`
+                : `${filtered.length} shops${userLocation ? ' nearby' : ''}`}
             </span>
             <button
               onClick={toggleMap}
@@ -232,9 +278,13 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
         </div>
 
         <div className="px-4 space-y-3 pb-8">
-          {sorted.length === 0 ? (
+          {filtered.length === 0 ? (
             <p className="text-sm text-[#8B8B93] text-center py-12">
               No shops match your filters.
+            </p>
+          ) : sorted.length === 0 ? (
+            <p className="text-sm text-[#8B8B93] text-center py-12">
+              No shops in this map area. Move the map or zoom out to see more.
             </p>
           ) : (
             <>

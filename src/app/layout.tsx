@@ -112,14 +112,40 @@ export default function RootLayout({
         </header>
         <main className="pb-28 md:pb-0">{children}</main>
         <BottomTabBar />
-        <footer className="border-t border-gray-200 bg-gray-50 px-4 py-6 mt-8">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
-            <span>&copy; {new Date().getFullYear()} CardMapJP. All rights reserved.</span>
-            <nav className="flex items-center gap-4">
-              <Link href="/privacy" className="hover:text-gray-700 transition-colors">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-gray-700 transition-colors">Terms of Service</Link>
-              <a href="mailto:info@fedlic.tokyo" className="hover:text-gray-700 transition-colors">Contact</a>
-            </nav>
+        {/* pb-28 on mobile keeps the footer clear of the fixed BottomTabBar */}
+        <footer className="mt-8 border-t border-[#E6E6E0] bg-background px-4 pt-10 pb-28 md:pb-10">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+              <div className="max-w-sm">
+                <Link href="/" className="inline-flex flex-col leading-none text-[#101014]" aria-label="CardMapJP home">
+                  <span className="text-[22px] font-black tracking-[-0.03em]">
+                    CardMapJP<span className="text-[#E3350D]">.</span>
+                  </span>
+                  <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-[#9A9AA2]">
+                    CARD SHOP MAP — JAPAN
+                  </span>
+                </Link>
+                <p className="mt-3 text-[13px] font-medium leading-relaxed text-[#55555E]">
+                  Japan&apos;s card shop map — Pokemon &amp; TCG shops across Japan.
+                </p>
+              </div>
+              <nav
+                aria-label="Footer"
+                className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-[13px] font-bold sm:grid-cols-3"
+              >
+                <Link href="/regions" className="text-[#55555E] hover:text-[#101014] transition-colors">Regions</Link>
+                <Link href="/blog" className="text-[#55555E] hover:text-[#101014] transition-colors">Blog</Link>
+                <Link href="/contact" className="text-[#55555E] hover:text-[#101014] transition-colors">
+                  店舗の方へ（掲載・修正依頼）
+                </Link>
+                <a href="mailto:info@fedlic.tokyo" className="text-[#55555E] hover:text-[#101014] transition-colors">Contact</a>
+                <Link href="/privacy" className="text-[#55555E] hover:text-[#101014] transition-colors">Privacy Policy</Link>
+                <Link href="/terms" className="text-[#55555E] hover:text-[#101014] transition-colors">Terms of Service</Link>
+              </nav>
+            </div>
+            <div className="mt-8 border-t border-[#E6E6E0] pt-5 text-xs font-medium text-[#8B8B93]">
+              &copy; {new Date().getFullYear()} CardMapJP. All rights reserved.
+            </div>
           </div>
         </footer>
         <ServiceWorkerRegistrar />
