@@ -73,41 +73,43 @@ export default function FilterBar({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const pillBase =
+    'shrink-0 rounded-full text-[12px] font-bold transition-colors select-none px-3.5 py-1.5 shadow-[0_4px_12px_rgba(16,16,20,0.10)]';
+  const pillOn = 'bg-[#101014] text-white';
+  const pillOff = 'bg-white text-[#55555E] hover:text-[#101014]';
+
   return (
-    <div className="bg-white border-b border-gray-100">
-      {/* Search input */}
-      <div className="px-4 pt-2 pb-1">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
-          <input
-            ref={inputRef}
-            type="text"
-            placeholder="Search shops..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 text-sm rounded-full border border-gray-200 bg-gray-50 focus:bg-white focus:border-gray-300 focus:outline-none transition-colors"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+    <div>
+      {/* Search pill */}
+      <div className="relative">
+        <Search
+          className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[#E3350D]"
+          strokeWidth={3}
+        />
+        <input
+          ref={inputRef}
+          type="text"
+          placeholder="Search shops..."
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
+          className="w-full pl-11 pr-10 py-3 text-sm font-semibold text-[#101014] placeholder:text-[#55555E] rounded-full bg-white shadow-[0_6px_20px_rgba(16,16,20,0.15)] focus:outline-none focus:ring-2 focus:ring-[#101014]/10 transition-shadow"
+        />
+        {searchQuery && (
+          <button
+            onClick={() => onSearchChange('')}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+          >
+            <X className="size-4" />
+          </button>
+        )}
       </div>
 
       {/* Filter pills */}
-      <div className="flex gap-2 px-4 py-2 overflow-x-auto scrollbar-hide">
+      <div className="flex gap-2 pt-2 pb-1 overflow-x-auto scrollbar-hide">
         {/* Near Me button */}
         <button
           onClick={onNearMeToggle}
-          className={`shrink-0 rounded-full text-[13px] font-medium transition-colors select-none flex items-center gap-1 ${
-            nearMeActive
-              ? 'bg-[#E3350D] text-white px-4 py-1.5'
-              : 'bg-white text-gray-500 border border-gray-200 px-4 py-1.5 hover:border-gray-400'
-          }`}
+          className={`${pillBase} flex items-center gap-1 ${nearMeActive ? 'bg-[#E3350D] text-white' : pillOff}`}
         >
           <Navigation className={`size-3.5 ${nearMeStatus === 'loading' ? 'animate-pulse' : ''}`} />
           Near Me
@@ -119,11 +121,7 @@ export default function FilterBar({
             <button
               key={key}
               onClick={() => toggle(key)}
-              className={`shrink-0 rounded-full text-[13px] font-medium transition-colors select-none ${
-                isActive
-                  ? 'bg-[#E3350D] text-white px-4 py-1.5'
-                  : 'bg-white text-gray-500 border border-gray-200 px-4 py-1.5 hover:border-gray-400'
-              }`}
+              className={`${pillBase} ${isActive ? pillOn : pillOff}`}
             >
               {label}
             </button>

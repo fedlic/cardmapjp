@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { Apple, Smartphone } from "lucide-react";
+import { Apple, Bot, MapPin, ShieldAlert, Smartphone } from "lucide-react";
 import { appDownloadLinks } from "@/lib/app-downloads";
 
-// トップページ常設の iOS アプリ導線。
-// AppDownloadBanner（全ページ共通・閉じると再表示されない）とは別に、
-// トップページでは常に App Store へのリンクを出すための CTA。
+// トップページ常設のアプリ導線（iOS / Android 両対応）。
+// 全ページ共通だった AppDownloadBanner は表示を止めたため、
+// Android APK の導線もこの黒バナーに統合している。
 // ネイティブアプリ内では表示しない。
 function shouldShowAppStoreCta() {
   if (typeof window === "undefined") {
@@ -25,28 +25,63 @@ export default function AppStoreCta() {
   }
 
   return (
-    <section aria-label="iPhoneアプリをダウンロード" className="px-4 pt-4">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 rounded-[10px] border border-gray-200 bg-white p-3 shadow-sm">
-        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E3350D] text-white">
-          <Smartphone className="size-5" aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold leading-tight tracking-tight text-gray-900">
-            CardMapJPアプリ（iPhone）
+    <section aria-label="アプリをダウンロード" className="px-4 pt-4">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[26px] bg-[#101014] p-[22px] text-white">
+        <Smartphone
+          className="pointer-events-none absolute -bottom-6 -right-4 size-32 text-white/[0.06]"
+          aria-hidden="true"
+        />
+        <svg
+          className="pointer-events-none absolute -right-2 top-3 h-24 w-44 text-white/[0.07]"
+          viewBox="0 0 176 96"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 78 C 48 74, 62 30, 104 34 S 156 22, 168 12"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeDasharray="1 7"
+            strokeLinecap="round"
+          />
+        </svg>
+        <MapPin
+          className="pointer-events-none absolute right-[26px] top-4 size-5 text-[#FFCB05]/40"
+          aria-hidden="true"
+        />
+        <div className="relative">
+          <span className="block text-[9px] font-extrabold tracking-[2.5px] text-[#FFCB05]">
+            CARDMAPJP APP
           </span>
-          <span className="block truncate text-xs text-gray-500">
+          <span className="mt-[7px] block text-xl font-black leading-snug">
+            CardMapJPアプリ
+          </span>
+          <span className="mt-1.5 block text-[12.5px] leading-relaxed text-[#bdbdc6]">
             地図とショップ情報をスマホでチェック
           </span>
-        </span>
-        <a
-          href={appDownloadLinks.ios.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-gray-950 px-3 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-950/40"
-        >
-          <Apple className="size-4 shrink-0" aria-hidden="true" />
-          <span>{appDownloadLinks.ios.label}</span>
-        </a>
+          <div className="mt-3.5 flex flex-wrap items-center gap-2">
+            <a
+              href={appDownloadLinks.ios.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#101014] transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]"
+            >
+              <Apple className="size-4 shrink-0" aria-hidden="true" />
+              <span>{appDownloadLinks.ios.label}</span>
+            </a>
+            <a
+              href={appDownloadLinks.android.href}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-extrabold text-white ring-1 ring-white/50 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]"
+            >
+              <Bot className="size-4 shrink-0" aria-hidden="true" />
+              <span>Android APK</span>
+            </a>
+          </div>
+          <span className="mt-2.5 flex items-center gap-1 text-[11px] font-medium text-white/55">
+            <ShieldAlert className="size-3 shrink-0" aria-hidden="true" />
+            Android版は{appDownloadLinks.android.note}（直接ダウンロード）
+          </span>
+        </div>
       </div>
     </section>
   );

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react";
-import AppDownloadBanner from "@/components/AppDownloadBanner";
 import AuthButton from "@/components/AuthButton";
 import BottomTabBar from "@/components/BottomTabBar";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
@@ -83,30 +82,35 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}
       >
-        <header className="h-12 bg-[#E3350D] text-white px-4 flex items-center justify-between shrink-0 z-50">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-lg font-bold tracking-tight">
-              CardMapJP
+        <header className="bg-background text-[#101014] px-4 pt-4 pb-3 flex items-center justify-between shrink-0 z-50">
+          <Link href="/" className="flex flex-col leading-none" aria-label="CardMapJP home">
+            <span className="text-[22px] font-black tracking-[-0.03em]">
+              CardMapJP<span className="text-[#E3350D]">.</span>
+            </span>
+            <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-[#9A9AA2]">
+              CARD SHOP MAP — JAPAN
             </span>
           </Link>
-          <nav className="flex items-center gap-3 text-sm">
-            <Link href="/" className="text-white/80 hover:text-white transition-colors">
+          <nav className="flex items-center gap-3 text-sm font-bold">
+            <Link href="/" className="text-[#55555E] hover:text-[#101014] transition-colors">
               Home
             </Link>
-            <Link href="/regions" className="text-white/80 hover:text-white transition-colors">
+            <Link href="/regions" className="text-[#55555E] hover:text-[#101014] transition-colors">
               Regions
             </Link>
-            <Link href="/feed" className="text-white/80 hover:text-white transition-colors hidden md:inline">
+            <Link href="/feed" className="text-[#55555E] hover:text-[#101014] transition-colors hidden md:inline">
               Feed
             </Link>
-            <Link href="/blog" className="text-white/80 hover:text-white transition-colors hidden md:inline">
+            <Link href="/blog" className="text-[#55555E] hover:text-[#101014] transition-colors hidden md:inline">
               Blog
             </Link>
-            <AuthButton />
+            {/* AuthButton is styled for a dark background; give it a black pill. */}
+            <div className="rounded-full bg-[#101014] text-white empty:hidden [&>div]:py-0.5 [&>div]:pl-3 [&>div]:pr-0.5">
+              <AuthButton />
+            </div>
           </nav>
         </header>
-        <AppDownloadBanner />
-        <main className="pb-14 md:pb-0">{children}</main>
+        <main className="pb-28 md:pb-0">{children}</main>
         <BottomTabBar />
         <footer className="border-t border-gray-200 bg-gray-50 px-4 py-6 mt-8">
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
