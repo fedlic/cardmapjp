@@ -86,6 +86,7 @@ export default function ShopCard({ shop, isOpen, distance }: ShopCardProps) {
             {shop.google_rating && (
               <span className="rounded-full bg-[#FFF3D1] px-2 py-0.5 text-[11.5px] font-extrabold text-[#8A6100]">
                 ★ {shop.google_rating}
+                {shop.google_review_count ? ` (${shop.google_review_count})` : ''}
               </span>
             )}
             {(regionName || distance != null) && (

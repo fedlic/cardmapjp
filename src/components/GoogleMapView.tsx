@@ -6,11 +6,26 @@ import 'leaflet/dist/leaflet.css';
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from '@/lib/google-maps';
 import type { Shop } from '@/types';
 
+export interface MapBounds {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
+}
+
 interface GoogleMapViewProps {
   shops: Shop[];
   initialCenter?: { lat: number; lng: number } | null;
   initialZoom?: number;
   userLocation?: { lat: number; lng: number } | null;
+  /** Called once after the map is created and on every 'moveend'. Output only — never feeds back into the map. */
+  onBoundsChange?: (bounds: MapBounds) => void;
+  /** Fit the viewport to the shop markers instead of using initialCenter / initialZoom. */
+  fitToResults?: boolean;
+}
+
+function toMapBounds(b: L.LatLngBounds): MapBounds {
+  return { north: b.getNorth(), south: b.getSouth(), east: b.getEast(), west: b.getWest() };
 }
 
 // SVG-based marker to avoid Tailwind preflight breaking <img> sizing/anchor
@@ -39,8 +54,20 @@ const userIcon = L.divIcon({
   iconAnchor: [10, 10],
 });
 
-export default function GoogleMapView({ shops, initialCenter, initialZoom, userLocation }: GoogleMapViewProps) {
+export default function GoogleMapView({
+  shops,
+  initialCenter,
+  initialZoom,
+  userLocation,
+  onBoundsChange,
+  fitToResults = false,
+}: GoogleMapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Keep the latest callback in a ref so a new function identity never re-creates the map.
+  const onBoundsChangeRef = useRef(onBoundsChange);
+  useEffect(() => {
+    onBoundsChangeRef.current = onBoundsChange;
+  }, [onBoundsChange]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -80,10 +107,22 @@ export default function GoogleMapView({ shops, initialCenter, initialZoom, userL
       marker.addTo(map);
     });
 
+    if (fitToResults && shops.length > 0) {
+      const bounds = L.latLngBounds(shops.map((s) => [s.location.lat, s.location.lng] as [number, number]));
+      map.fitBounds(bounds.pad(0.08), { maxZoom: 16 });
+    }
+
+    const notifyBounds = () => {
+      onBoundsChangeRef.current?.(toMapBounds(map.getBounds()));
+    };
+    notifyBounds();
+    map.on('moveend', notifyBounds);
+
     return () => {
+      map.off('moveend', notifyBounds);
       map.remove();
     };
-  }, [shops, initialCenter, initialZoom, userLocation]);
+  }, [shops, initialCenter, initialZoom, userLocation, fitToResults]);
 
   return (
     <div className="relative w-full h-full overflow-hidden">
