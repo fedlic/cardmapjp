@@ -64,9 +64,18 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
   }, [nearMeActive, clearLocation, requestLocation]);
 
   const regionParam = searchParams.get('region');
+  // ?region= arrives as a slug (from /regions "View on Map" links), but shops
+  // store UUID region_ids — resolve the slug so the filter can actually match.
+  // A raw region_id is also accepted as-is.
+  const regionId = useMemo(() => {
+    if (!regionParam) return null;
+    return REGION_CONFIGS[regionParam]?.region_id ?? regionParam;
+  }, [regionParam]);
   const regionCenter = useMemo(() => {
     if (!regionParam) return null;
-    return REGION_CENTERS[regionParam] ?? null;
+    if (REGION_CENTERS[regionParam]) return REGION_CENTERS[regionParam];
+    const cfg = Object.values(REGION_CONFIGS).find((r) => r.region_id === regionParam);
+    return cfg ? cfg.center : null;
   }, [regionParam]);
 
   const activeFilters = useMemo(() => getActiveFilters(searchParams), [searchParams]);
@@ -101,8 +110,8 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
       list = list.filter((s) => s.beginner_friendly);
     }
 
-    if (regionParam) {
-      list = list.filter((s) => s.region_id === regionParam);
+    if (regionId) {
+      list = list.filter((s) => s.region_id === regionId);
     }
 
     return list.map((shop) => ({
@@ -112,7 +121,7 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
         ? haversineKm(userLocation.lat, userLocation.lng, shop.location.lat, shop.location.lng)
         : null,
     }));
-  }, [shops, activeFilters, regionParam, userLocation, searchQuery]);
+  }, [shops, activeFilters, regionId, userLocation, searchQuery]);
 
   // Stable array for the map: only changes when `filtered` changes, so list-only
   // state (e.g. mapBounds) never re-creates the map.
