@@ -26,27 +26,31 @@ export default function AppStoreCta() {
 
   return (
     <section aria-label="iPhoneアプリをダウンロード" className="px-4 pt-4">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 rounded-[10px] border border-gray-200 bg-white p-3 shadow-sm">
-        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E3350D] text-white">
-          <Smartphone className="size-5" aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold leading-tight tracking-tight text-gray-900">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[26px] bg-[#101014] p-[22px] text-white">
+        <Smartphone
+          className="pointer-events-none absolute -bottom-6 -right-4 size-32 text-white/[0.06]"
+          aria-hidden="true"
+        />
+        <div className="relative">
+          <span className="block text-[9px] font-extrabold tracking-[2.5px] text-[#FFCB05]">
+            CARDMAPJP APP
+          </span>
+          <span className="mt-[7px] block text-xl font-black leading-snug">
             CardMapJPアプリ（iPhone）
           </span>
-          <span className="block truncate text-xs text-gray-500">
+          <span className="mt-1.5 block text-[12.5px] leading-relaxed text-[#bdbdc6]">
             地図とショップ情報をスマホでチェック
           </span>
-        </span>
-        <a
-          href={appDownloadLinks.ios.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-gray-950 px-3 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-950/40"
-        >
-          <Apple className="size-4 shrink-0" aria-hidden="true" />
-          <span>{appDownloadLinks.ios.label}</span>
-        </a>
+          <a
+            href={appDownloadLinks.ios.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3.5 inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#101014] transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]"
+          >
+            <Apple className="size-4 shrink-0" aria-hidden="true" />
+            <span>{appDownloadLinks.ios.label}</span>
+          </a>
+        </div>
       </div>
     </section>
   );
