@@ -16,6 +16,8 @@ export interface RegionConfig {
   city: string;
   prefecture: string;
   region_id: string;
+  /** Additional DB region_ids merged into this area (e.g. duplicate region rows). */
+  alias_region_ids?: string[];
   center: { lat: number; lng: number };
   meta_title: string;
   meta_description: string;
@@ -843,6 +845,7 @@ export const REGION_CONFIGS: Record<string, RegionConfig> = {
     city: 'Hiroshima',
     prefecture: 'Hiroshima',
     region_id: 'ca000000-0000-0000-0000-000000000001',
+    alias_region_ids: ['f2000000-0000-0000-0000-000000000001'],
     center: { lat: 34.394, lng: 132.4555 },
     meta_title: 'Best Pokemon Card Shops in Hiroshima (2025 Guide) | CardMapJP',
     meta_description:
@@ -895,6 +898,321 @@ export const REGION_CONFIGS: Record<string, RegionConfig> = {
       { title: 'Payment', body: 'Major credit cards accepted at chain stores. Bring cash for smaller shops.' },
     ],
   },
+
+  'nagoya-station': {
+    slug: 'nagoya-station',
+    name_en: 'Nagoya Station',
+    name_jp: '名古屋駅前',
+    city: 'Nagoya',
+    prefecture: 'Aichi',
+    region_id: 'f2000000-0000-0000-0000-000000000002',
+    center: { lat: 35.1711, lng: 136.8798 },
+    meta_title: 'Best Pokemon Card Shops in Nagoya Station (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 6+ Pokemon card shops around Nagoya Station (Meieki), Aichi. Booster boxes, rare singles & more on the west side of the station. Tips for collectors.',
+    og_description:
+      '6+ Pokemon card shops around Nagoya Station. Meieki area guide for collectors.',
+    hero_subtitle: 'Meieki — card shops just west of Nagoya Station',
+    why_paragraphs: [
+      "The Nagoya Station area (名古屋駅前), known locally as Meieki (名駅), has a cluster of Pokemon card shops on the west side of the station around Tsubaki-cho in Nakamura Ward. Several shops carry \"Nagoya Ekimae\" or \"Meieki\" in their names, reflecting how close they are to the station.",
+      "Because Nagoya Station is served by the Tokaido Shinkansen, JR, Meitetsu, Kintetsu and the subway, this area is the easiest place in Nagoya to fit card shopping into a travel day — even if you are only changing trains.",
+    ],
+    getting_there: [
+      { line: 'Tokaido Shinkansen / JR Tokaido Line', station: 'Nagoya Station', detail: 'Use the west side of the station for the card shops around Tsubaki-cho.' },
+      { line: 'Meitetsu / Kintetsu', station: 'Meitetsu Nagoya Station / Kintetsu Nagoya Station', detail: 'Both private railway terminals are part of the Nagoya Station complex.' },
+      { line: 'Nagoya Subway Higashiyama Line / Sakura-dori Line', station: 'Nagoya Station', detail: 'Connects the station area with the rest of the city, including Sakae.' },
+    ],
+    tips: [
+      { title: 'West side', body: 'The shops are on the west side of Nagoya Station. Check which exit you need before leaving the station.' },
+      { title: 'Combine with Osu', body: 'Nagoya also has the Osu shopping district. See our Osu guide if you want to visit more shops in the city.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  hamamatsu: {
+    slug: 'hamamatsu',
+    name_en: 'Hamamatsu',
+    name_jp: '浜松',
+    city: 'Hamamatsu',
+    prefecture: 'Shizuoka',
+    region_id: 'f2000000-0000-0000-0000-000000000003',
+    center: { lat: 34.7038, lng: 137.7265 },
+    meta_title: 'Best Pokemon Card Shops in Hamamatsu (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 5+ Pokemon card shops in Hamamatsu, Shizuoka. Booster boxes, rare singles & more north of Hamamatsu Station. Tips for collectors.',
+    og_description:
+      '5+ Pokemon card shops in Hamamatsu. Station area guide for collectors.',
+    hero_subtitle: 'Card shops around Kajimachi, north of Hamamatsu Station',
+    why_paragraphs: [
+      "Hamamatsu (浜松) in western Shizuoka has a compact group of Pokemon card shops on the north side of Hamamatsu Station, around the Kajimachi area. One shop even carries \"Shin-Hamamatsu Ekimae\" (in front of Shin-Hamamatsu Station) in its name.",
+      "Hamamatsu Station is a stop on the Tokaido Shinkansen, so the shops here are an easy break for collectors travelling along the Tokaido corridor between Tokyo and Nagoya.",
+    ],
+    getting_there: [
+      { line: 'Tokaido Shinkansen / JR Tokaido Line', station: 'Hamamatsu Station', detail: 'Head to the north side of the station for the Kajimachi area.' },
+      { line: 'Enshu Railway', station: 'Shin-Hamamatsu Station', detail: 'Local line terminal close to the shops north of Hamamatsu Station.' },
+    ],
+    tips: [
+      { title: 'Compact area', body: 'The shops are grouped north of the station, so you can visit them on foot.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  kagoshima: {
+    slug: 'kagoshima',
+    name_en: 'Kagoshima',
+    name_jp: '鹿児島',
+    city: 'Kagoshima',
+    prefecture: 'Kagoshima',
+    region_id: 'f2000000-0000-0000-0000-000000000004',
+    center: { lat: 31.578, lng: 130.5528 },
+    meta_title: 'Best Pokemon Card Shops in Kagoshima (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 4+ Pokemon card shops in Kagoshima. Kagoshima-Chuo Station and Tenmonkan area. Booster boxes, rare singles & more. Tips for collectors.',
+    og_description:
+      '4+ Pokemon card shops in Kagoshima. Kagoshima-Chuo & Tenmonkan area guide.',
+    hero_subtitle: "Southern Kyushu — card shops from Kagoshima-Chuo Station to Tenmonkan",
+    why_paragraphs: [
+      "Kagoshima (鹿児島) at the southern end of Kyushu has Pokemon card shops spread across a few parts of the city: in front of Kagoshima-Chuo Station (including Amu Plaza Kagoshima), and toward the Tenmonkan and Shimoarata areas.",
+      "Kagoshima-Chuo Station is the southern terminal of the Kyushu Shinkansen, and the city tram links the station with Tenmonkan, so you can combine several shops in one visit.",
+    ],
+    getting_there: [
+      { line: 'Kyushu Shinkansen', station: 'Kagoshima-Chuo Station', detail: 'Shops are in front of the station, including Amu Plaza Kagoshima.' },
+      { line: 'Kagoshima City Tram', station: '', detail: 'Use the tram to move between Kagoshima-Chuo Station and the Tenmonkan area.' },
+    ],
+    tips: [
+      { title: 'Spread out', body: 'Shops are in several parts of the city. Check the map before you set out and plan your route.' },
+      { title: 'Station mall', body: 'Amu Plaza Kagoshima is directly by Kagoshima-Chuo Station — a convenient first stop.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  takamatsu: {
+    slug: 'takamatsu',
+    name_en: 'Takamatsu',
+    name_jp: '高松',
+    city: 'Takamatsu',
+    prefecture: 'Kagawa',
+    region_id: 'f2000000-0000-0000-0000-000000000005',
+    center: { lat: 34.3266, lng: 134.0515 },
+    meta_title: 'Best Pokemon Card Shops in Takamatsu (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 4+ Pokemon card shops in Takamatsu, Kagawa. Kawaramachi and Kataharamachi area. Booster boxes, rare singles & more. Tips for collectors.',
+    og_description:
+      '4+ Pokemon card shops in Takamatsu, Kagawa. Shikoku collector guide.',
+    hero_subtitle: "Shikoku's gateway — card shops around Kawaramachi and Kataharamachi",
+    why_paragraphs: [
+      "Takamatsu (高松), the capital of Kagawa Prefecture on Shikoku, has Pokemon card shops in the Kamitenjin-machi and Tokiwa-cho areas (toward Kawaramachi and Kataharamachi), plus one in Matsushima-cho.",
+      "The Kotoden railway's Kawaramachi and Kataharamachi stations put you close to most of the shops, while JR Takamatsu Station is the main arrival point for trains into the city.",
+    ],
+    getting_there: [
+      { line: 'JR', station: 'Takamatsu Station', detail: 'Main JR station for the city. Transfer to Kotoden or travel onward to the shopping areas.' },
+      { line: 'Kotoden (Takamatsu-Kotohira Electric Railroad)', station: 'Kawaramachi Station', detail: 'Closest to the shops around Tokiwa-cho and Kamitenjin-machi.' },
+      { line: 'Kotoden (Takamatsu-Kotohira Electric Railroad)', station: 'Kataharamachi Station', detail: 'Alternative station for the central shopping area.' },
+    ],
+    tips: [
+      { title: 'Use Kotoden', body: 'Kotoden stations are closer to the shops than JR Takamatsu Station.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  matsuyama: {
+    slug: 'matsuyama',
+    name_en: 'Matsuyama',
+    name_jp: '松山',
+    city: 'Matsuyama',
+    prefecture: 'Ehime',
+    region_id: 'f2000000-0000-0000-0000-000000000006',
+    center: { lat: 33.8388, lng: 132.7636 },
+    meta_title: 'Best Pokemon Card Shops in Matsuyama (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 4+ Pokemon card shops in Matsuyama, Ehime. Matsuyama-shi Station and Gintengai area. Booster boxes, rare singles & more. Tips for collectors.',
+    og_description:
+      '4+ Pokemon card shops in Matsuyama, Ehime. Matsuyama-shi Station area guide.',
+    hero_subtitle: 'Card shops at the entrance to Gintengai, by Matsuyama-shi Station',
+    why_paragraphs: [
+      "Matsuyama (松山) in Ehime Prefecture, Shikoku, has its Pokemon card shops gathered in Minato-machi in front of Iyotetsu's Matsuyama-shi Station — right at the entrance to the Gintengai and Okaido shopping arcades.",
+      "With the shops this close together, Matsuyama is easy to cover on foot. Note that Matsuyama-shi Station (Iyotetsu) and JR Matsuyama Station are different stations.",
+    ],
+    getting_there: [
+      { line: 'Iyotetsu', station: 'Matsuyama-shi Station', detail: 'The shops are in Minato-machi, in front of this station.' },
+      { line: 'JR', station: 'Matsuyama Station', detail: 'JR arrival point for the city. It is a separate station from Matsuyama-shi.' },
+    ],
+    tips: [
+      { title: 'Two stations', body: 'Matsuyama-shi Station (Iyotetsu) and JR Matsuyama Station are different. The shops are by Matsuyama-shi.' },
+      { title: 'Shopping arcades', body: 'Gintengai and Okaido start right by the shops, so you can combine card hunting with general shopping.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  utsunomiya: {
+    slug: 'utsunomiya',
+    name_en: 'Utsunomiya',
+    name_jp: '宇都宮',
+    city: 'Utsunomiya',
+    prefecture: 'Tochigi',
+    region_id: 'f2000000-0000-0000-0000-000000000007',
+    center: { lat: 36.5582, lng: 139.887 },
+    meta_title: 'Best Pokemon Card Shops in Utsunomiya (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 3+ Pokemon card shops in Utsunomiya, Tochigi. Booster boxes, rare singles & more west of Utsunomiya Station. Tips for collectors.',
+    og_description:
+      '3+ Pokemon card shops in Utsunomiya, Tochigi. Collector guide with maps & tips.',
+    hero_subtitle: 'Card shops in central Utsunomiya, west of the JR station',
+    why_paragraphs: [
+      "Utsunomiya (宇都宮), the capital of Tochigi Prefecture, has Pokemon card shops on the west side of JR Utsunomiya Station, around Magemachi, Baba-dori and Enocho in the city center.",
+      "JR Utsunomiya Station is a Tohoku Shinkansen stop, and Tobu Utsunomiya Station sits in the same central area, making the shops easy to reach from the Tokyo region.",
+    ],
+    getting_there: [
+      { line: 'Tohoku Shinkansen / JR', station: 'Utsunomiya Station', detail: 'Head west from the station toward the city center.' },
+      { line: 'Tobu Utsunomiya Line', station: 'Tobu Utsunomiya Station', detail: 'Located in the city center, west of JR Utsunomiya Station.' },
+    ],
+    tips: [
+      { title: 'City center', body: 'The shops are in the central district west of JR Utsunomiya Station rather than right at the station.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  mito: {
+    slug: 'mito',
+    name_en: 'Mito',
+    name_jp: '水戸',
+    city: 'Mito',
+    prefecture: 'Ibaraki',
+    region_id: 'f2000000-0000-0000-0000-000000000008',
+    center: { lat: 36.3711, lng: 140.4775 },
+    meta_title: 'Best Pokemon Card Shops in Mito (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 3+ Pokemon card shops in Mito, Ibaraki. Booster boxes, rare singles & more near Mito Station North Exit. Tips for collectors.',
+    og_description:
+      '3+ Pokemon card shops in Mito, Ibaraki. Station area guide for collectors.',
+    hero_subtitle: "Ibaraki's capital — card shops by Mito Station North Exit",
+    why_paragraphs: [
+      "Mito (水戸), the capital of Ibaraki Prefecture, has a small group of Pokemon card shops in Miya-machi, just outside the North Exit of Mito Station.",
+      "Because the shops are right by the station, Mito is a quick and simple stop for collectors travelling on the JR Joban Line.",
+    ],
+    getting_there: [
+      { line: 'JR Joban Line', station: 'Mito Station (North Exit)', detail: 'The shops are in Miya-machi, just outside the North Exit.' },
+      { line: 'From Tokyo', station: '', detail: 'Take a JR Joban Line train to Mito Station, then use the North Exit.' },
+    ],
+    tips: [
+      { title: 'Use the North Exit', body: 'All shops are on the north side of Mito Station.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  kawasaki: {
+    slug: 'kawasaki',
+    name_en: 'Kawasaki',
+    name_jp: '川崎',
+    city: 'Kawasaki',
+    prefecture: 'Kanagawa',
+    region_id: 'f2000000-0000-0000-0000-000000000009',
+    center: { lat: 35.5303, lng: 139.6995 },
+    meta_title: 'Best Pokemon Card Shops in Kawasaki (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 3+ Pokemon card shops in Kawasaki, Kanagawa. Booster boxes, rare singles & more near Kawasaki Station East Exit. Tips for collectors.',
+    og_description:
+      '3+ Pokemon card shops in Kawasaki, Kanagawa. Station area guide for collectors.',
+    hero_subtitle: 'Card shops on the east side of Kawasaki Station',
+    why_paragraphs: [
+      "Kawasaki (川崎), between Tokyo and Yokohama, has Pokemon card shops around the East Exit of Kawasaki Station, in the Ogawa-cho, Isago and Ekimae-honcho areas of Kawasaki Ward.",
+      "JR Kawasaki Station and Keikyu Kawasaki Station are both close by, so the shops are easy to add to a trip around Tokyo or Yokohama.",
+    ],
+    getting_there: [
+      { line: 'JR Tokaido Line / Keihin-Tohoku Line / Nambu Line', station: 'Kawasaki Station (East Exit)', detail: 'The shops are on the east side of the station.' },
+      { line: 'Keikyu Line', station: 'Keikyu Kawasaki Station', detail: 'Close to the East Exit side of JR Kawasaki Station.' },
+    ],
+    tips: [
+      { title: 'East Exit', body: 'Use the East Exit of JR Kawasaki Station for the shopping area with the card shops.' },
+      { title: 'Combine with Yokohama', body: 'Yokohama is nearby on the same lines. See our Yokohama guide to visit more shops.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  kichijoji: {
+    slug: 'kichijoji',
+    name_en: 'Kichijoji',
+    name_jp: '吉祥寺',
+    city: 'Musashino',
+    prefecture: 'Tokyo',
+    region_id: 'f2000000-0000-0000-0000-000000000010',
+    center: { lat: 35.7037, lng: 139.5793 },
+    meta_title: 'Best Pokemon Card Shops in Kichijoji (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 2+ Pokemon card shops in Kichijoji, Tokyo. Booster boxes, rare singles & more near Kichijoji Station North Exit. Tips for collectors.',
+    og_description:
+      '2+ Pokemon card shops in Kichijoji, Tokyo. Station area guide for collectors.',
+    hero_subtitle: 'Card shops by the North Exit of Kichijoji Station',
+    why_paragraphs: [
+      "Kichijoji (吉祥寺) in Musashino City, western Tokyo, has Pokemon card shops in Kichijoji-honcho, just outside the North Exit of Kichijoji Station.",
+      "The station is served by both the JR Chuo Line and the Keio Inokashira Line, so Kichijoji is easy to reach from Shinjuku, Shibuya and other parts of Tokyo.",
+    ],
+    getting_there: [
+      { line: 'JR Chuo Line', station: 'Kichijoji Station (North Exit)', detail: 'The shops are in Kichijoji-honcho, north of the station.' },
+      { line: 'Keio Inokashira Line', station: 'Kichijoji Station', detail: 'Terminal station of the Inokashira Line.' },
+    ],
+    tips: [
+      { title: 'North Exit', body: 'Use the North Exit for the shops in Kichijoji-honcho.' },
+      { title: 'Combine with Nakano', body: 'Nakano is on the same JR Chuo Line. See our Nakano guide to visit more shops.' },
+    ],
+  },
+
+  'kashiwa-funabashi': {
+    slug: 'kashiwa-funabashi',
+    name_en: 'Kashiwa / Funabashi',
+    name_jp: '柏・船橋',
+    city: 'Chiba',
+    prefecture: 'Chiba',
+    region_id: 'f2000000-0000-0000-0000-000000000011',
+    center: { lat: 35.858, lng: 139.9715 },
+    meta_title: 'Best Pokemon Card Shops in Kashiwa / Funabashi (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 3+ Pokemon card shops in Kashiwa and Funabashi, Chiba. Booster boxes, rare singles & more near Kashiwa and Funabashi stations. Tips for collectors.',
+    og_description:
+      '3+ Pokemon card shops in Kashiwa & Funabashi, Chiba. Collector guide with maps & tips.',
+    hero_subtitle: 'Northwest Chiba — card shops in Kashiwa and Funabashi',
+    why_paragraphs: [
+      "Kashiwa / Funabashi (柏・船橋) is an area in northwestern Chiba made up of two separate hubs: Kashiwa and Funabashi. Two of the shops are in front of Kashiwa Station, and one is in Hon-cho, Funabashi, toward Funabashi Station.",
+      "Kashiwa and Funabashi are different towns, so plan them as two stops. Kashiwa is on the JR Joban Line, and Funabashi is on the JR Sobu Line.",
+    ],
+    getting_there: [
+      { line: 'JR Joban Line / Tobu Urban Park Line', station: 'Kashiwa Station', detail: 'Two shops are in front of the station.' },
+      { line: 'JR Sobu Line / Keisei Main Line / Tobu', station: 'Funabashi Station', detail: 'One shop is in Hon-cho, Funabashi, toward the station.' },
+    ],
+    tips: [
+      { title: 'Two hubs', body: 'Kashiwa and Funabashi are separate towns. Check the map and plan them as two stops.' },
+      { title: 'Start in Kashiwa', body: 'Most of the shops in this area are near Kashiwa Station.' },
+      { title: 'Payment', body: 'Payment options vary by shop. Bring some cash in case a smaller store does not accept cards.' },
+    ],
+  },
+
+  urawa: {
+    slug: 'urawa',
+    name_en: 'Urawa',
+    name_jp: '浦和',
+    city: 'Saitama',
+    prefecture: 'Saitama',
+    region_id: 'f2000000-0000-0000-0000-000000000012',
+    center: { lat: 35.8615, lng: 139.6815 },
+    meta_title: 'Best Pokemon Card Shops in Urawa (2025 Guide) | CardMapJP',
+    meta_description:
+      'Complete guide to 2+ Pokemon card shops in Urawa, Saitama. AEON Mall Urawa Misono and Minami-Urawa area. Booster boxes, rare singles & more. Tips for collectors.',
+    og_description:
+      '2+ Pokemon card shops in Urawa, Saitama. Collector guide with maps & tips.',
+    hero_subtitle: 'Card shops in the former Urawa area of Saitama City',
+    why_paragraphs: [
+      "Urawa (浦和) covers the former Urawa City area of today's Saitama City. The shops here are in Midori Ward (AEON Mall Urawa Misono) and in Minami Ward near Minami-Urawa.",
+      "The two shops are in different parts of the city, so check which station is closest before you go: Urawa-Misono Station on the Saitama Rapid Railway for the mall, or Minami-Urawa Station on JR.",
+    ],
+    getting_there: [
+      { line: 'JR Keihin-Tohoku Line and others', station: 'Urawa Station / Minami-Urawa Station', detail: 'Minami-Urawa Station is the closest JR station to the shop in Minami Ward.' },
+      { line: 'Saitama Rapid Railway', station: 'Urawa-Misono Station', detail: 'Nearest station to AEON Mall Urawa Misono.' },
+    ],
+    tips: [
+      { title: 'Two locations', body: 'The shops are in different parts of Saitama City. Plan your route using the map.' },
+      { title: 'Combine with Omiya', body: 'Omiya is also in Saitama City. See our Omiya guide to visit more shops.' },
+    ],
+  },
 };
 
 export const ALL_REGION_SLUGS = Object.keys(REGION_CONFIGS);
@@ -903,7 +1221,12 @@ export function getRegionConfig(slug: string): RegionConfig | undefined {
   return REGION_CONFIGS[slug];
 }
 
-/** Center coordinates for all 23 regions (used for map navigation) */
+/** All DB region_ids that belong to this area (primary + aliases). */
+export function getRegionIds(config: RegionConfig): string[] {
+  return [config.region_id, ...(config.alias_region_ids ?? [])];
+}
+
+/** Center coordinates for all regions (used for map navigation) */
 export const REGION_CENTERS: Record<string, { lat: number; lng: number }> = {
   akihabara: { lat: 35.6984, lng: 139.7731 },
   ikebukuro: { lat: 35.7295, lng: 139.7109 },
@@ -928,4 +1251,15 @@ export const REGION_CENTERS: Record<string, { lat: number; lng: number }> = {
   okayama: { lat: 34.6551, lng: 133.9195 },
   sapporo: { lat: 43.0621, lng: 141.3544 },
   sendai: { lat: 38.2601, lng: 140.8826 },
+  'nagoya-station': { lat: 35.1711, lng: 136.8798 },
+  hamamatsu: { lat: 34.7038, lng: 137.7265 },
+  kagoshima: { lat: 31.578, lng: 130.5528 },
+  takamatsu: { lat: 34.3266, lng: 134.0515 },
+  matsuyama: { lat: 33.8388, lng: 132.7636 },
+  utsunomiya: { lat: 36.5582, lng: 139.887 },
+  mito: { lat: 36.3711, lng: 140.4775 },
+  kawasaki: { lat: 35.5303, lng: 139.6995 },
+  kichijoji: { lat: 35.7037, lng: 139.5793 },
+  'kashiwa-funabashi': { lat: 35.858, lng: 139.9715 },
+  urawa: { lat: 35.8615, lng: 139.6815 },
 };

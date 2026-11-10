@@ -11,7 +11,7 @@ import AdBanner from '@/components/AdBanner';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { haversineKm } from '@/lib/geo';
-import { REGION_CENTERS, REGION_CONFIGS } from '@/lib/regions';
+import { REGION_CENTERS, REGION_CONFIGS, getRegionIds } from '@/lib/regions';
 import type { MapBounds } from '@/components/GoogleMapView';
 import type { Shop, OpenHours } from '@/types';
 
@@ -66,15 +66,19 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
   const regionParam = searchParams.get('region');
   // ?region= arrives as a slug (from /regions "View on Map" links), but shops
   // store UUID region_ids — resolve the slug so the filter can actually match.
-  // A raw region_id is also accepted as-is.
-  const regionId = useMemo(() => {
+  // A raw region_id is also accepted; it resolves to every id (primary + aliases)
+  // of the config that contains it, or to just that id if no config matches.
+  const regionIds = useMemo<Set<string> | null>(() => {
     if (!regionParam) return null;
-    return REGION_CONFIGS[regionParam]?.region_id ?? regionParam;
+    const cfg =
+      REGION_CONFIGS[regionParam] ??
+      Object.values(REGION_CONFIGS).find((r) => getRegionIds(r).includes(regionParam));
+    return new Set(cfg ? getRegionIds(cfg) : [regionParam]);
   }, [regionParam]);
   const regionCenter = useMemo(() => {
     if (!regionParam) return null;
     if (REGION_CENTERS[regionParam]) return REGION_CENTERS[regionParam];
-    const cfg = Object.values(REGION_CONFIGS).find((r) => r.region_id === regionParam);
+    const cfg = Object.values(REGION_CONFIGS).find((r) => getRegionIds(r).includes(regionParam));
     return cfg ? cfg.center : null;
   }, [regionParam]);
 
@@ -110,8 +114,8 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
       list = list.filter((s) => s.beginner_friendly);
     }
 
-    if (regionId) {
-      list = list.filter((s) => s.region_id === regionId);
+    if (regionIds) {
+      list = list.filter((s) => regionIds.has(s.region_id));
     }
 
     return list.map((shop) => ({
@@ -121,7 +125,7 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
         ? haversineKm(userLocation.lat, userLocation.lng, shop.location.lat, shop.location.lng)
         : null,
     }));
-  }, [shops, activeFilters, regionId, userLocation, searchQuery]);
+  }, [shops, activeFilters, regionIds, userLocation, searchQuery]);
 
   // Stable array for the map: only changes when `filtered` changes, so list-only
   // state (e.g. mapBounds) never re-creates the map.
@@ -187,7 +191,12 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
     const counts = new Map<string, number>();
     for (const s of shops) counts.set(s.region_id, (counts.get(s.region_id) ?? 0) + 1);
     return Object.values(REGION_CONFIGS)
-      .map((r) => ({ slug: r.slug, regionId: r.region_id, label: r.name_jp, count: counts.get(r.region_id) ?? 0 }))
+      .map((r) => ({
+        slug: r.slug,
+        regionId: r.region_id,
+        label: r.name_jp,
+        count: getRegionIds(r).reduce((sum, id) => sum + (counts.get(id) ?? 0), 0),
+      }))
       .filter((r) => r.count > 0)
       .sort((a, b) => b.count - a.count);
   }, [shops]);
