@@ -39,8 +39,8 @@ export default function ReviewForm({ shopId, userId }: ReviewFormProps) {
 
   if (submitted) {
     return (
-      <div className="rounded-lg bg-green-50 border border-green-200 p-4 text-center">
-        <p className="text-sm font-medium text-green-700">Thanks for your review!</p>
+      <div className="rounded-[24px] bg-[#DCFCE7] border border-[#BBF7D0] p-5 text-center">
+        <p className="text-[14px] font-extrabold text-[#15803D]">Thanks for your review!</p>
       </div>
     );
   }
@@ -48,24 +48,24 @@ export default function ReviewForm({ shopId, userId }: ReviewFormProps) {
   const displayRating = hoveredRating || rating;
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-lg border border-gray-200 p-4 space-y-3">
-      <h3 className="font-semibold text-sm text-gray-900">Leave a Review</h3>
+    <form onSubmit={handleSubmit} className="rounded-[24px] border border-[#EEEEE8] bg-white p-5 space-y-3 shadow-[0_4px_16px_rgba(16,16,20,0.05)]">
+      <h3 className="text-[16px] font-extrabold text-[#101014]">Leave a Review</h3>
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <button key={star} type="button" onClick={() => setRating(star)}
             onMouseEnter={() => setHoveredRating(star)} onMouseLeave={() => setHoveredRating(0)}
-            className="text-2xl transition-colors">
-            <span className={star <= displayRating ? 'text-[#FFCB05]' : 'text-gray-200'}>&#9733;</span>
+            className="flex size-11 items-center justify-center text-[28px] transition-colors">
+            <span className={star <= displayRating ? 'text-[#FFB800]' : 'text-[#E6E6E0]'}>&#9733;</span>
           </button>
         ))}
-        {rating > 0 && <span className="text-xs text-gray-400 ml-2">{rating}/5</span>}
+        {rating > 0 && <span className="ml-1 rounded-full bg-[#FFF3D1] px-2.5 py-0.5 text-[12px] font-extrabold text-[#8A6100]">{rating}/5</span>}
       </div>
       <textarea value={comment} onChange={(e) => setComment(e.target.value)}
         placeholder="Share your experience (optional)" rows={3}
-        className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#E3350D]/30 focus:border-[#E3350D]" />
-      {error && <p className="text-xs text-red-500">{error}</p>}
+        className="w-full rounded-[16px] border border-[#E6E6E0] bg-[#FAFAF7] px-4 py-3 text-[14px] resize-none focus:outline-none focus:ring-2 focus:ring-[#E3350D]/30 focus:border-[#E3350D]" />
+      {error && <p className="text-[12px] font-semibold text-red-600">{error}</p>}
       <button type="submit" disabled={submitting || rating === 0}
-        className="bg-[#E3350D] text-white text-sm px-4 py-2 rounded-lg hover:bg-[#c42d0b] transition-colors disabled:opacity-50">
+        className="min-h-12 w-full rounded-full bg-[#E3350D] px-6 text-[15px] font-extrabold text-white transition-colors hover:bg-[#c42d0b] disabled:opacity-50 sm:w-auto">
         {submitting ? 'Submitting...' : 'Submit Review'}
       </button>
     </form>
