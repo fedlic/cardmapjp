@@ -1,3 +1,5 @@
+import SectionHeading, { CARD_CLASS } from './SectionHeading';
+
 interface AISummaryProps {
   summary: string | null;
   tips: string | null;
@@ -7,20 +9,25 @@ export default function AISummary({ summary, tips }: AISummaryProps) {
   if (!summary && !tips) return null;
 
   return (
-    <div className="space-y-4">
-      {summary && (
-        <div className="bg-[#FFFBEB] rounded-lg p-4">
-          <p className="text-xs font-medium text-gray-400 mb-2">AI Summary</p>
-          <p className="text-sm italic text-gray-700 leading-relaxed">{summary}</p>
-        </div>
-      )}
+    <section aria-labelledby="shop-about-heading">
+      <SectionHeading id="shop-about-heading" title="お店の特徴" label="ABOUT" />
+      <div className="space-y-3">
+        {summary && (
+          <div className={`${CARD_CLASS} p-5`}>
+            <p className="mb-2 inline-block rounded-full bg-[#FFF3D1] px-2.5 py-0.5 text-[11px] font-extrabold text-[#8A6100]">
+              AI Summary
+            </p>
+            <p className="text-[14px] italic leading-relaxed text-[#3D3D48]">{summary}</p>
+          </div>
+        )}
 
-      {tips && (
-        <div className="bg-[#FEF9C3] rounded-lg p-4">
-          <p className="text-xs font-medium text-gray-500 mb-2">Visitor Tips</p>
-          <div className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{tips}</div>
-        </div>
-      )}
-    </div>
+        {tips && (
+          <div className="rounded-[24px] bg-[#FFF3D1]/60 border border-[#F5E3B0] p-5">
+            <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#8A6100]">Visitor Tips</p>
+            <div className="whitespace-pre-line text-[14px] leading-relaxed text-[#3D3D48]">{tips}</div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

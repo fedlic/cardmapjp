@@ -112,9 +112,9 @@ export default async function ShopDetailPage({ params }: PageProps) {
   if (!row) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <p className="text-lg font-semibold text-gray-900">Shop not found</p>
-          <Link href="/" className="text-sm text-[#E3350D] hover:underline mt-2 inline-block">Back to shops</Link>
+        <div className="mx-4 rounded-[24px] border border-[#EEEEE8] bg-white px-8 py-10 text-center shadow-[0_4px_16px_rgba(16,16,20,0.05)]">
+          <p className="text-[20px] font-extrabold text-[#101014]">Shop not found</p>
+          <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-[#101014] px-6 text-sm font-bold text-white transition-colors hover:bg-[#2A2A32]">Back to shops</Link>
         </div>
       </div>
     );
