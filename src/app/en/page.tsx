@@ -1,0 +1,55 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Guides in English | CardMapJP',
+  description:
+    "English guides to Japan's trading card shops, starting with Akihabara — 78 card shops around one station.",
+  alternates: {
+    canonical: '/en',
+  },
+  openGraph: {
+    title: 'Guides in English | CardMapJP',
+    description:
+      "English guides to Japan's trading card shops, starting with Akihabara — 78 card shops around one station.",
+    type: 'website',
+    url: 'https://cardmapjp.vercel.app/en',
+  },
+};
+
+export default function EnglishGuidesPage() {
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-bold text-gray-900 mb-2">
+        CardMapJP Guides in English
+      </h1>
+      <p className="text-gray-500 mb-6">
+        CardMapJP lists 330 trading card shops across Japan. Our English guides
+        help visiting collectors plan where to go — starting with Akihabara, the
+        densest card-shopping neighborhood in the world.
+      </p>
+
+      <ul className="space-y-4">
+        <li className="border border-gray-200 rounded-lg p-4 hover:border-[#E3350D] transition-colors bg-white">
+          <Link href="/en/guides/akihabara" className="block">
+            <h2 className="text-lg font-semibold text-gray-900 mb-1">
+              Akihabara Pokemon Card Shops: The Complete Guide for Visiting
+              Collectors
+            </h2>
+            <p className="text-sm text-gray-600 line-clamp-2">
+              Akihabara packs 78 card shops into a few walkable blocks. Where to
+              find Pokemon singles, vintage cards, PSA slabs and booster boxes —
+              and how to shop like a local.
+            </p>
+          </Link>
+        </li>
+      </ul>
+
+      <p className="mt-6 text-sm">
+        <Link href="/regions/akihabara" className="text-[#E3350D] hover:underline">
+          Browse all Akihabara shops on the map →
+        </Link>
+      </p>
+    </div>
+  );
+}
