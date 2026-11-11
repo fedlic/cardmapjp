@@ -26,7 +26,6 @@ export const metadata: Metadata = {
 };
 
 const h2Class = 'text-xl sm:text-2xl font-bold text-gray-900 mt-10 mb-4';
-const h3Class = 'text-lg font-semibold text-gray-900 mt-8 mb-3';
 const pClass = 'text-gray-800 text-base leading-relaxed';
 const ulClass = 'list-disc pl-6 space-y-2 text-gray-800 text-base leading-relaxed';
 
