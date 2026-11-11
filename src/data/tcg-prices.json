@@ -1,0 +1,371 @@
+{
+  "generatedAt": "2026-11-11 20:19 JST",
+  "usdRate": 0.006307,
+  "tabs": {
+    "pokemon": {
+      "sheetUpdated": "UPDATED at 11:30 Wednesday 11th Nov. JST",
+      "items": [
+        {
+          "name": "Aura Seeker / M7 Sealed Box",
+          "priceJpy": 13750,
+          "change": ""
+        },
+        {
+          "name": "30th CELEBRATION / M6a Sealed Box",
+          "priceJpy": 23320,
+          "change": "DOWN"
+        },
+        {
+          "name": "Storm Emeralda / M6 Sealed Box",
+          "priceJpy": 10010,
+          "change": ""
+        },
+        {
+          "name": "Storm Emeralda / M6 Unsealed Box",
+          "priceJpy": 9240,
+          "change": "DOWN"
+        },
+        {
+          "name": "Abyss eye / M5 Sealed Box",
+          "priceJpy": 9350,
+          "change": ""
+        },
+        {
+          "name": "Abyss eye / M5 Unsealed Box",
+          "priceJpy": 8250,
+          "change": ""
+        },
+        {
+          "name": "Ninja Spinner / M4 Sealed Box",
+          "priceJpy": 10450,
+          "change": "UP"
+        },
+        {
+          "name": "Ninja Spinner / M4 Unsealed Box",
+          "priceJpy": 9020,
+          "change": ""
+        },
+        {
+          "name": "Nihil Zero / M3 Sealed Box",
+          "priceJpy": 8910,
+          "change": ""
+        },
+        {
+          "name": "Nihil Zero / M3 Unsealed Box",
+          "priceJpy": 8470,
+          "change": ""
+        },
+        {
+          "name": "MEGA Dream / M2a Sealed Box",
+          "priceJpy": 13420,
+          "change": "DOWN"
+        },
+        {
+          "name": "MEGA Inferno X / M2 Sealed Box",
+          "priceJpy": 19140,
+          "change": "UP"
+        },
+        {
+          "name": "MEGA Inderno X / M2 Unsealed Box",
+          "priceJpy": 18920,
+          "change": ""
+        },
+        {
+          "name": "MEGA Brave / M1L Sealed Box",
+          "priceJpy": 8470,
+          "change": "DOWN"
+        },
+        {
+          "name": "MEGA Symphonia / M1S Sealed Box",
+          "priceJpy": 8470,
+          "change": "DOWN"
+        },
+        {
+          "name": "Black Bolt / sv11b Sealed Box",
+          "priceJpy": 26400,
+          "change": "DOWN"
+        },
+        {
+          "name": "Black Bolt Deluxe / sv11b Sealed Box",
+          "priceJpy": 29150,
+          "change": ""
+        },
+        {
+          "name": "White Flare / sv11w Sealed Box",
+          "priceJpy": 24420,
+          "change": ""
+        },
+        {
+          "name": "White Flare Deluxe / sv11w Sealed Box",
+          "priceJpy": 26840,
+          "change": ""
+        },
+        {
+          "name": "The Glory of Team Rocket / sv10 Sealed Box",
+          "priceJpy": 26400,
+          "change": ""
+        },
+        {
+          "name": "The Glory of Team Rocket / sv10 Unsealed Box",
+          "priceJpy": 24090,
+          "change": ""
+        },
+        {
+          "name": "Heat Wave Arena / sv9a Sealed Box",
+          "priceJpy": 20680,
+          "change": ""
+        },
+        {
+          "name": "Battle Partners / sv9 Sealed Box",
+          "priceJpy": 11440,
+          "change": "UP"
+        },
+        {
+          "name": "Battle Partners / sv9 Unsealed Box",
+          "priceJpy": 10010,
+          "change": ""
+        },
+        {
+          "name": "Terastal Fest ex /sv8a Sealed Box",
+          "priceJpy": 20130,
+          "change": "UP"
+        },
+        {
+          "name": "Super Electric Breaker / sv8 Sealed Box",
+          "priceJpy": 30800,
+          "change": ""
+        },
+        {
+          "name": "Paradise Dragona / sv7a Sealed Box",
+          "priceJpy": 16720,
+          "change": ""
+        },
+        {
+          "name": "Stella Miracle /sv7 Sealed Box",
+          "priceJpy": 12760,
+          "change": ""
+        },
+        {
+          "name": "Stella Miracle /sv7 Unsealed Box",
+          "priceJpy": 11880,
+          "change": ""
+        },
+        {
+          "name": "Night Wanderer / sv6a Sealed Box",
+          "priceJpy": 13530,
+          "change": ""
+        },
+        {
+          "name": "Mask of change / sv6 Sealed Box",
+          "priceJpy": 13530,
+          "change": ""
+        },
+        {
+          "name": "Crimson Haze / sv5a Sealed Box",
+          "priceJpy": 13750,
+          "change": "DOWN"
+        },
+        {
+          "name": "Wild Force / sv5K Sealed Box",
+          "priceJpy": 13200,
+          "change": ""
+        },
+        {
+          "name": "Wild Force / sv5K Unsealed Box",
+          "priceJpy": 12650,
+          "change": ""
+        },
+        {
+          "name": "Cyber Judge / sv5M Sealed Box",
+          "priceJpy": 12210,
+          "change": "DOWN"
+        },
+        {
+          "name": "Shiny Treasure / sv4a Sealed Box",
+          "priceJpy": 19030,
+          "change": ""
+        },
+        {
+          "name": "Ancient Roar / sv4K Sealed Box",
+          "priceJpy": 12870,
+          "change": ""
+        },
+        {
+          "name": "Future Flash / sv4M Sealed Box",
+          "priceJpy": 10890,
+          "change": "DOWN"
+        },
+        {
+          "name": "Rasing Surf / sv3a Sealed Box",
+          "priceJpy": 16170,
+          "change": "DOWN"
+        },
+        {
+          "name": "Rasing Surf / sv3a Unsealed Box",
+          "priceJpy": 14300,
+          "change": "RESTOCKED"
+        },
+        {
+          "name": "Black Flame / sv3 Sealed Box",
+          "priceJpy": 21120,
+          "change": ""
+        },
+        {
+          "name": "151 / sv2a Sealed Box",
+          "priceJpy": 53900,
+          "change": ""
+        },
+        {
+          "name": "Snow Hazard / sv2P Sealed Box",
+          "priceJpy": 12650,
+          "change": "DOWN"
+        },
+        {
+          "name": "Snow Hazard / sv2P Unsealed Box",
+          "priceJpy": 11550,
+          "change": "RESTOCKED"
+        },
+        {
+          "name": "Clay Burst / sv2D Sealed Box",
+          "priceJpy": 12100,
+          "change": ""
+        },
+        {
+          "name": "Triplet Beat / sv1a Sealed Box",
+          "priceJpy": 20130,
+          "change": ""
+        },
+        {
+          "name": "Scarlet / sv1S Sealed Box",
+          "priceJpy": 14190,
+          "change": ""
+        },
+        {
+          "name": "Violet /sv1V Sealed Box",
+          "priceJpy": 11770,
+          "change": ""
+        },
+        {
+          "name": "Violet /sv1V Unsealed Box",
+          "priceJpy": 9900,
+          "change": "RESTOCKED"
+        },
+        {
+          "name": "Vstar Universe / s12a Sealed Box",
+          "priceJpy": 30250,
+          "change": ""
+        },
+        {
+          "name": "Paradigm Trigger / s12 Sealed Box",
+          "priceJpy": 23430,
+          "change": ""
+        },
+        {
+          "name": "Incandescent Arcana / s11a Sealed Box",
+          "priceJpy": 13090,
+          "change": ""
+        },
+        {
+          "name": "Incandescent Arcana / s11a Unsealed Box",
+          "priceJpy": 11000,
+          "change": ""
+        },
+        {
+          "name": "Pokemon GO /s10b Sealed Box",
+          "priceJpy": 25300,
+          "change": ""
+        },
+        {
+          "name": "Space Jugler / s10P Sealed Box",
+          "priceJpy": 14850,
+          "change": ""
+        },
+        {
+          "name": "Vmax Climax / s8b Sealed Box",
+          "priceJpy": 34650,
+          "change": ""
+        },
+        {
+          "name": "Battle Region / s9a Sealed Box",
+          "priceJpy": 12100,
+          "change": ""
+        }
+      ]
+    },
+    "onepiece": {
+      "sheetUpdated": "UPDATED at 10:10 Wednesday 11th Nov. JST",
+      "items": [
+        {
+          "name": "OP-18 Sealed Box",
+          "priceJpy": 16170,
+          "change": ""
+        },
+        {
+          "name": "EB-05 Sealed Box",
+          "priceJpy": 15950,
+          "change": ""
+        },
+        {
+          "name": "OP-17 Sealed Box",
+          "priceJpy": 11000,
+          "change": ""
+        },
+        {
+          "name": "OP-16 Sealed Box",
+          "priceJpy": 10010,
+          "change": ""
+        },
+        {
+          "name": "OP-15 Sealed Box",
+          "priceJpy": 9240,
+          "change": ""
+        },
+        {
+          "name": "EB-04 Sealed Box",
+          "priceJpy": 16390,
+          "change": ""
+        },
+        {
+          "name": "OP-14 Sealed Box",
+          "priceJpy": 10340,
+          "change": ""
+        },
+        {
+          "name": "EB-03 Sealed Box",
+          "priceJpy": 14300,
+          "change": ""
+        },
+        {
+          "name": "OP-13 Sealed Box",
+          "priceJpy": 19690,
+          "change": ""
+        },
+        {
+          "name": "OP-12 Sealed Box",
+          "priceJpy": 18700,
+          "change": ""
+        },
+        {
+          "name": "PRB-02 Sealed Box",
+          "priceJpy": 11990,
+          "change": ""
+        },
+        {
+          "name": "OP-11 Sealed Box",
+          "priceJpy": 33330,
+          "change": ""
+        },
+        {
+          "name": "PRB-01 Sealed Box",
+          "priceJpy": 23100,
+          "change": ""
+        },
+        {
+          "name": "OP-05 Sealed Box",
+          "priceJpy": 66000,
+          "change": ""
+        }
+      ]
+    }
+  }
+}

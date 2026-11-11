@@ -31,6 +31,18 @@ export default function EnglishGuidesPage() {
 
       <ul className="space-y-4">
         <li className="border border-gray-200 rounded-lg p-4 hover:border-[#E3350D] transition-colors bg-white">
+          <Link href="/en/prices" className="block">
+            <h2 className="text-lg font-semibold text-gray-900 mb-1">
+              Japan TCG Price Board: Pokémon &amp; ONE PIECE Sealed Box Prices
+            </h2>
+            <p className="text-sm text-gray-600 line-clamp-2">
+              Daily wholesale selling prices for Japanese sealed booster
+              boxes, shipped from Tokyo. Prices in JPY with USD estimates,
+              updated every morning (JST).
+            </p>
+          </Link>
+        </li>
+        <li className="border border-gray-200 rounded-lg p-4 hover:border-[#E3350D] transition-colors bg-white">
           <Link href="/en/guides/akihabara" className="block">
             <h2 className="text-lg font-semibold text-gray-900 mb-1">
               Akihabara Pokemon Card Shops: The Complete Guide for Visiting
