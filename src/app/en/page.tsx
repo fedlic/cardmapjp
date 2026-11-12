@@ -14,6 +14,14 @@ export const metadata: Metadata = {
       "English guides to Japan's trading card shops: Akihabara — 88 card shops around one station — and the wider Tokyo scene in Ikebukuro, Nakano, Shinjuku and Shibuya.",
     type: 'website',
     url: 'https://cardmapjp.vercel.app/en',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'CardMapJP — Pokemon Card Shop Finder in Japan',
+      },
+    ],
   },
 };
 

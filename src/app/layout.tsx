@@ -25,6 +25,39 @@ const geistMono = localFont({
 
 const APP_URL = "https://cardmapjp.vercel.app";
 
+// Structured data for search engines and AI agents (Agent Ready).
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${APP_URL}/#organization`,
+      name: "CardMapJP",
+      url: APP_URL,
+      logo: `${APP_URL}/og-image.png`,
+      sameAs: ["https://x.com/cardmapjp"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${APP_URL}/#website`,
+      url: APP_URL,
+      name: "CardMapJP",
+      publisher: { "@id": `${APP_URL}/#organization` },
+      inLanguage: ["en", "ja"],
+    },
+    {
+      "@type": "WebApplication",
+      name: "CardMapJP",
+      url: APP_URL,
+      applicationCategory: "TravelApplication",
+      operatingSystem: "Web, iOS",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      downloadUrl: "https://apps.apple.com/jp/app/card-map-jp/id6761031128",
+      publisher: { "@id": `${APP_URL}/#organization` },
+    },
+  ],
+};
+
 export const viewport: Viewport = {
   themeColor: "#E3350D",
 };
@@ -82,6 +115,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <header className="bg-background text-[#101014] px-4 pt-4 pb-3 flex items-center justify-between shrink-0 z-50">
           <Link href="/" className="flex flex-col leading-none" aria-label="CardMapJP home">
             <span className="text-[22px] font-black tracking-[-0.03em]">

@@ -22,6 +22,14 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     type: 'article',
     url: PAGE_URL,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'CardMapJP — Pokemon Card Shop Finder in Japan',
+      },
+    ],
   },
 };
 
