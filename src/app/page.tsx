@@ -44,6 +44,14 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       type: 'website',
       url: 'https://cardmapjp.vercel.app',
+      images: [
+        {
+          url: '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: 'CardMapJP — Pokemon Card Shop Finder in Japan',
+        },
+      ],
     },
   };
 }
