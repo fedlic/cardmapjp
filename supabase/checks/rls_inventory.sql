@@ -31,10 +31,12 @@ from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and c.relkind = 'v';
 
 -- 6. Functions: security definer and search_path (check handle_new_user body
---    before applying 005's search_path = pg_catalog to it)
+--    before applying 005's search_path = pg_catalog to it).
+--    Only plain functions and procedures: pg_get_functiondef() errors on
+--    aggregates such as PostGIS st_extent when PostGIS lives in public.
 select p.proname, p.prosecdef as security_definer, p.proconfig, pg_get_functiondef(p.oid) as definition
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public' order by p.proname;
+where n.nspname = 'public' and p.prokind in ('f', 'p') order by p.proname;
 
 -- 7. Where PostGIS lives (005 pins shops_within_radius to search_path = public)
 select extname, extnamespace::regnamespace as schema from pg_extension where extname = 'postgis';
