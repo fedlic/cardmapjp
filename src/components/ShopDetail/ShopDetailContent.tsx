@@ -5,6 +5,8 @@ import InfoSection, { OfficialLinks } from './InfoSection';
 import ReviewList from './ReviewList';
 import AccessMap from './AccessMap';
 import SectionHeading from './SectionHeading';
+import PhotoSection from './PhotoSection';
+import { getShopPhotos } from '@/data/shop-photos';
 import AdBanner from '@/components/AdBanner';
 import type { Shop, ShopInventory, Review, GoogleReview } from '@/types';
 
@@ -39,6 +41,9 @@ export default function ShopDetailContent({ shop, inventory, reviews, googleRevi
       <HeroSection shop={shop} />
 
       <div className="space-y-9 px-4 pt-8">
+        {/* Shop-provided photos (only shown when the shop has photos) */}
+        <PhotoSection shopName={shop.name_en} photos={getShopPhotos(shop.id)} />
+
         {/* Hours / address */}
         <InfoSection shop={shop} />
 
