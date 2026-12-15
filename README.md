@@ -226,11 +226,13 @@ PostGIS `geography` type, `shops_with_coords` view, `shops_within_radius()` func
 - [x] SEO (sitemap, JSON-LD, OpenGraph) / SEO対策
 - [x] PWA with offline shop data / オフライン対応PWA
 - [x] Google AdSense ads / Google AdSense広告
-- [x] Automated X/Twitter posting (Vercel Cron) / X自動投稿
+- [x] English travel guides and TCG price board / 英語旅行ガイド・TCG価格ボード
+- [x] Agent-ready JSON-LD and Markdown responses / AIエージェント向けJSON-LD・Markdown応答
+- [x] GitHub Actions CI / GitHub Actionsによる自動検証
 
 ### Planned / 予定
 - [ ] Blog auto-generation (Claude API) / ブログ自動生成
-- [ ] City-specific SEO landing pages / 都市別SEOランディングページ
+- [x] City-specific SEO landing pages / 都市別SEOランディングページ
 - [ ] Game-style splash screen / ソシャゲ風起動フロー
 - [ ] Advanced multi-filter search / 複合フィルター検索
 - [ ] Bookmark / favorites / お気に入り機能
@@ -239,12 +241,22 @@ PostGIS `geography` type, `shops_with_coords` view, `shops_within_radius()` func
 - [ ] Multi-language (JA, ZH, KO, TH) / 多言語対応
 - [ ] Price trend charts / 価格推移チャート
 - [ ] iOS app (SwiftUI + MapKit) / iOSアプリ
-- [ ] CI/CD with GitHub Actions
+- [x] CI/CD with GitHub Actions
 - [ ] E2E tests with Playwright
 
 ---
 
 ## Changelog / 更新履歴
+
+### 2026-12-15
+- Added English hubs, Akihabara/Tokyo guides, and a Japan TCG price board / 英語ハブ、秋葉原・東京ガイド、国内TCG価格ボードを追加
+- Redesigned the home, region, and shop detail experiences with map/list coordination and weighted rating order / トップ・エリア・店舗詳細を再設計し、地図と一覧の連動・評価順表示を改善
+- Added App Store navigation and a contact page for listing, correction, and removal requests / App Store導線と店舗掲載・修正・停止依頼用の問い合わせページを追加
+- Added shop-provided photos and automatic URL links in visitor tips / 店舗提供写真と訪問者向けヒント内URLの自動リンクを追加
+- Added JSON-LD, fixed Open Graph images, and provided Markdown responses for AI agents / JSON-LD、OG画像、AIエージェント向けMarkdown応答を整備
+- Hardened admin/API access, added rate limiting and CI, and updated Next.js and Capacitor to patched releases / 管理画面・APIの認証、レート制限、CIを整備し、Next.jsとCapacitorを脆弱性修正版へ更新
+- Retired the Vercel Cron X poster after moving automated posting to the VPS / X自動投稿をVPSへ統合し、Vercel Cronを廃止
+- Refactored shop search and Japan-time opening-hours logic into tested shared helpers / 店舗検索と日本時間の営業時間判定を共通化し、テストを追加
 
 ### 2026-03-28
 - Replaced Google Maps with Leaflet + OpenStreetMap (free, saves ¥23k/month) / Google MapsをLeaflet + OpenStreetMapに置き換え（無料化）

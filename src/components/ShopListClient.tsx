@@ -13,11 +13,8 @@ import { useGeolocation } from '@/hooks/useGeolocation';
 import { haversineKm } from '@/lib/geo';
 import { REGION_CENTERS, REGION_CONFIGS, getRegionIds } from '@/lib/regions';
 import type { MapBounds } from '@/components/GoogleMapView';
-import type { Shop, OpenHours } from '@/types';
-
-function normalizeForSearch(str: string): string {
-  return str.toLowerCase().replace(/[\s\u3000]+/g, '');
-}
+import { isShopOpenNow, shopMatchesSearch } from '@/lib/shop-list';
+import type { Shop } from '@/types';
 
 const GoogleMapView = dynamic(() => import('@/components/GoogleMapView'), {
   ssr: false,
@@ -27,22 +24,6 @@ const GoogleMapView = dynamic(() => import('@/components/GoogleMapView'), {
     </div>
   ),
 });
-
-function isShopOpenNow(hours: OpenHours | null): boolean | undefined {
-  if (!hours) return undefined;
-  // Use Japan time since all shops are in Japan
-  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
-  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-  const today = days[now.getDay()];
-  const slot = hours[today];
-  if (!slot || !slot.open || !slot.close) return false;
-  const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  // Handle overnight hours (e.g., open: "18:00", close: "02:00")
-  if (slot.close < slot.open) {
-    return currentTime >= slot.open || currentTime <= slot.close;
-  }
-  return currentTime >= slot.open && currentTime <= slot.close;
-}
 
 interface ShopListClientProps {
   shops: Shop[];
@@ -89,13 +70,7 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
 
     // Text search across name_ja, name_en, and address
     if (searchQuery.trim()) {
-      const q = normalizeForSearch(searchQuery);
-      list = list.filter((s) => {
-        const nameJp = s.name_jp ? normalizeForSearch(s.name_jp) : '';
-        const nameEn = s.name_en ? normalizeForSearch(s.name_en) : '';
-        const address = s.address_jp ? normalizeForSearch(s.address_jp) : '';
-        return nameJp.includes(q) || nameEn.includes(q) || address.includes(q);
-      });
+      list = list.filter((shop) => shopMatchesSearch(shop, searchQuery));
     }
 
     if (activeFilters.has('open')) {
