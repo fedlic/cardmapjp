@@ -4,7 +4,6 @@ import { createPublicServerClient } from '@/lib/supabase/server';
 import AppStoreCta from '@/components/AppStoreCta';
 import {
   DiscordBanner,
-  HomeHero,
   PartnersSection,
   ReleaseScheduleSection,
 } from '@/components/HomeTopSections';
@@ -103,20 +102,12 @@ export default async function HomePage() {
   // Order by Bayesian-weighted rating so a 5.0 with 2 reviews doesn't outrank a 4.6 with 300.
   const shops = sortByWeightedRating((data as unknown as ShopRow[]).map(rowToShop));
 
-  // Real counts for the hero, derived from the rows this query actually
-  // returned (same source as the shop list, so the numbers always match).
-  const heroCounts = {
-    shops: shops.length,
-    areas: new Set(shops.map((s) => s.region_id).filter(Boolean)).size,
-  };
-
   return (
     <>
-      <HomeHero counts={heroCounts} />
-      <DiscordBanner />
-      <PartnersSection />
-      <ReleaseScheduleSection />
-      <AppStoreCta />
+      {/* v2 (map-first): the first screen is the tool itself — search,
+          filters, map, and the start of the shop list. Promotional sections
+          (Discord, partners, releases, app) live below the shop list,
+          HappyCow-style, so monetization never pushes the map down. */}
       <Suspense fallback={
         <div className="px-4 py-6 space-y-3">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -126,6 +117,10 @@ export default async function HomePage() {
       }>
         <ShopListClient shops={shops} />
       </Suspense>
+      <DiscordBanner />
+      <PartnersSection />
+      <ReleaseScheduleSection />
+      <AppStoreCta />
     </>
   );
 }

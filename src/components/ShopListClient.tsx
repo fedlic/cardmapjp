@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import { MapPin, Search, X } from 'lucide-react';
 import FilterBar, { getActiveFilters } from '@/components/FilterBar';
 import ShopCard from '@/components/ShopCard';
 import AdBanner from '@/components/AdBanner';
@@ -24,6 +24,24 @@ const GoogleMapView = dynamic(() => import('@/components/GoogleMapView'), {
     </div>
   ),
 });
+
+function boundsEqual(a: MapBounds, b: MapBounds): boolean {
+  return (
+    Math.abs(a.north - b.north) < 1e-6 &&
+    Math.abs(a.south - b.south) < 1e-6 &&
+    Math.abs(a.east - b.east) < 1e-6 &&
+    Math.abs(a.west - b.west) < 1e-6
+  );
+}
+
+// Pin legend — must match pinCategoryForShop / PIN_STYLE in GoogleMapView.
+const PIN_LEGEND = [
+  { color: '#FF6B57', label: '★ 高評価' },
+  { color: '#0D2138', label: 'PSA' },
+  { color: '#0D2138', label: 'BOX' },
+  { color: '#15917B', label: 'EN 英語対応' },
+  { color: '#7A8798', label: 'その他' },
+] as const;
 
 interface ShopListClientProps {
   shops: Shop[];
@@ -111,33 +129,56 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
   const fitToResults =
     !userLocation && (Boolean(regionParam) || searchQuery.trim() !== '' || activeFilters.size > 0);
 
-  // Visible map viewport. Display-only: drives the list, never fed back into the map.
-  const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
+  // HappyCow-style area search (v2): moving the map does NOT change the list.
+  // The viewport is staged in `pendingBounds`; the list only re-filters when
+  // the user taps 「このエリアで再検索」, which promotes it to `appliedBounds`.
+  const [pendingBounds, setPendingBounds] = useState<MapBounds | null>(null);
+  const [appliedBounds, setAppliedBounds] = useState<MapBounds | null>(null);
+  const [areaMoved, setAreaMoved] = useState(false);
+
   const handleBoundsChange = useCallback((next: MapBounds) => {
-    setMapBounds((prev) => {
-      if (
-        prev &&
-        Math.abs(prev.north - next.north) < 1e-6 &&
-        Math.abs(prev.south - next.south) < 1e-6 &&
-        Math.abs(prev.east - next.east) < 1e-6 &&
-        Math.abs(prev.west - next.west) < 1e-6
-      ) {
-        return prev;
-      }
-      return next;
-    });
+    setPendingBounds((prev) => (prev && boundsEqual(prev, next) ? prev : next));
   }, []);
 
-  const boundsActive = showMap && mapBounds !== null;
+  const handleMapInteract = useCallback(() => {
+    setAreaMoved(true);
+  }, []);
+
+  const showSearchAreaButton =
+    showMap &&
+    areaMoved &&
+    pendingBounds !== null &&
+    (appliedBounds === null || !boundsEqual(appliedBounds, pendingBounds));
+
+  const applyAreaSearch = useCallback(() => {
+    if (!pendingBounds) return;
+    setAppliedBounds(pendingBounds);
+    setAreaMoved(false);
+  }, [pendingBounds]);
+
+  const clearAreaSearch = useCallback(() => {
+    setAppliedBounds(null);
+    setAreaMoved(false);
+  }, []);
+
+  // A new search / filter / region / near-me context invalidates the applied
+  // area — the list goes back to the full filtered set until the user
+  // explicitly searches an area again.
+  useEffect(() => {
+    setAppliedBounds(null);
+    setAreaMoved(false);
+  }, [searchQuery, activeFilters, regionParam, userLocation]);
+
+  const boundsActive = showMap && appliedBounds !== null;
 
   const inView = useMemo(() => {
-    if (!boundsActive || !mapBounds) return filtered;
-    const { north, south, east, west } = mapBounds;
+    if (!boundsActive || !appliedBounds) return filtered;
+    const { north, south, east, west } = appliedBounds;
     return filtered.filter(({ shop }) => {
       const { lat, lng } = shop.location;
       return lat <= north && lat >= south && lng <= east && lng >= west;
     });
-  }, [filtered, boundsActive, mapBounds]);
+  }, [filtered, boundsActive, appliedBounds]);
 
   const sorted = useMemo(() => {
     const items = [...inView];
@@ -157,7 +198,9 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
   const toggleMap = useCallback(() => {
     setShowMap((v) => !v);
     // Drop the old viewport; a re-shown map reports fresh bounds on creation.
-    setMapBounds(null);
+    setPendingBounds(null);
+    setAppliedBounds(null);
+    setAreaMoved(false);
   }, []);
 
   // Display-only: shop counts per area, derived from the shops the page query
@@ -186,100 +229,153 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
     />
   );
 
+  const topAreaChips = areaChips.slice(0, 8);
+
   return (
-    <div className="min-h-[calc(100vh-48px)]">
-      {/* Map card with floating search pill */}
-      <div className="px-4 pt-1">
-        {showMap ? (
-          <div className="home-map relative h-[44vh] min-h-[320px] rounded-[28px] overflow-hidden bg-[#EDEDE6] shadow-[0_12px_32px_rgba(16,16,20,0.12)]">
-            {/* isolate keeps Leaflet's pane z-indexes below the overlays */}
-            <div className="absolute inset-0 isolate z-0">
-              <GoogleMapView
-                key={userLocation ? `${userLocation.lat},${userLocation.lng}` : regionCenter ? `region` : 'default'}
-                shops={mapShops}
-                initialCenter={userLocation ?? regionCenter}
-                initialZoom={userLocation ? 17 : regionCenter ? 15 : undefined}
-                userLocation={userLocation}
-                fitToResults={fitToResults}
-                onBoundsChange={handleBoundsChange}
-              />
-            </div>
-            <div className="absolute top-3.5 inset-x-3.5 z-10">{filterBar}</div>
-            <div className="absolute left-3.5 bottom-3.5 z-10 rounded-[14px] bg-[#0D2138]/90 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm pointer-events-none">
-              全国 <span className="text-[#FF6B57]">{shops.length}</span> 店舗を掲載中
-            </div>
-          </div>
-        ) : (
-          filterBar
-        )}
-      </div>
-
-      {/* Areas */}
-      {areaChips.length > 0 && (
-        <section className="mt-7">
-          <div className="px-4 mb-3 flex items-baseline justify-between">
-            <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">エリアから探す</h2>
-            <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8]">AREAS</span>
-          </div>
-          <div className="flex gap-2 px-4 overflow-x-auto scrollbar-hide">
-            {areaChips.map((a) => {
-              const on = regionParam === a.slug || regionParam === a.regionId;
-              return (
-                <Link
-                  key={a.slug}
-                  href={`/regions/${a.slug}`}
-                  className={`shrink-0 rounded-full border-[1.5px] px-4 py-2 text-[13px] font-bold transition-colors ${
-                    on
-                      ? 'bg-[#0D2138] border-[#0D2138] text-white'
-                      : 'bg-white border-[#E3E9F2] text-[#0D2138] hover:border-[#0D2138]/30'
-                  }`}
-                >
-                  {a.label}
-                  <span className={`ml-1 text-[11px] ${on ? 'text-[#FF6B57]' : 'text-[#FF5A47]'}`}>{a.count}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Shop list */}
-      <section className="mt-7">
-        <div className="px-4 mb-3 flex items-baseline justify-between gap-3">
-          <div className="flex items-baseline gap-2 min-w-0">
-            <h2 className="text-[19px] font-black tracking-tight text-[#0D2138] shrink-0">
-              {userLocation ? '近くのお店' : boundsActive ? 'このエリアのお店' : '評価の高いお店'}
-            </h2>
-            <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8] truncate">
-              {userLocation ? 'NEARBY' : boundsActive ? 'IN THIS AREA' : 'TOP RATED'}
-            </span>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="text-xs font-semibold text-[#8B8B93]">
-              {boundsActive
-                ? `このエリアに ${inView.length} 店`
-                : `${filtered.length} shops${userLocation ? ' nearby' : ''}`}
-            </span>
-            <button
-              onClick={toggleMap}
-              className="flex items-center gap-1 text-xs font-bold text-[#FF5A47]"
-            >
-              <MapPin className="size-3.5" />
-              {showMap ? 'Hide Map' : 'Show Map'}
-            </button>
-          </div>
+    <div className="mx-auto min-h-[calc(100vh-48px)] w-full max-w-[1440px]">
+      <div
+        className={
+          showMap
+            ? 'flex flex-col lg:grid lg:grid-cols-[440px_minmax(0,1fr)] lg:items-start lg:gap-x-5 lg:px-4'
+            : 'flex flex-col'
+        }
+      >
+        {/* Toolbar: search + filters. Mobile: first thing under the header.
+            Desktop: top of the list column. */}
+        <div className="px-4 pt-3 lg:col-start-1 lg:row-start-1 lg:px-0 lg:pt-4">
+          {filterBar}
         </div>
 
-        <div className="px-4 space-y-3 pb-8">
-          {filtered.length === 0 ? (
-            <p className="text-sm text-[#8B8B93] text-center py-12">
-              No shops match your filters.
-            </p>
-          ) : sorted.length === 0 ? (
-            <p className="text-sm text-[#8B8B93] text-center py-12">
-              No shops in this map area. Move the map or zoom out to see more.
-            </p>
-          ) : (
+        {/* Map. Mobile: directly under the toolbar, in the first screen.
+            Desktop: right column, sticky while the list scrolls past it. */}
+        {showMap && (
+          <div className="mt-3 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:sticky lg:top-4 lg:mt-4">
+            <div className="home-map relative h-[46dvh] min-h-[300px] overflow-hidden bg-[#E7EDF2] lg:h-[calc(100dvh-2rem)] lg:rounded-[28px] lg:shadow-[0_12px_32px_rgba(13,33,56,0.14)]">
+              {/* isolate keeps Leaflet's pane z-indexes below the overlays */}
+              <div className="absolute inset-0 isolate z-0">
+                <GoogleMapView
+                  key={userLocation ? `${userLocation.lat},${userLocation.lng}` : regionCenter ? `region` : 'default'}
+                  shops={mapShops}
+                  initialCenter={userLocation ?? regionCenter}
+                  initialZoom={userLocation ? 17 : regionCenter ? 15 : undefined}
+                  userLocation={userLocation}
+                  fitToResults={fitToResults}
+                  onBoundsChange={handleBoundsChange}
+                  onInteract={handleMapInteract}
+                />
+              </div>
+              {showSearchAreaButton && (
+                <button
+                  onClick={applyAreaSearch}
+                  className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0D2138] px-4 py-2.5 text-[13px] font-extrabold text-white shadow-[0_8px_24px_rgba(13,33,56,0.35)] transition-colors hover:bg-[#16324F]"
+                >
+                  <Search className="size-4 text-[#FF6B57]" strokeWidth={3} />
+                  このエリアで再検索
+                </button>
+              )}
+              <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-[12px] bg-[#0D2138]/90 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">
+                全国 <span className="text-[#FF6B57]">{shops.length}</span> 店舗を掲載中
+              </div>
+            </div>
+            {/* Pin legend */}
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 px-4 pt-2.5 lg:px-1">
+              {PIN_LEGEND.map((p) => (
+                <span key={p.label} className="flex items-center gap-1.5 text-[11px] font-bold text-[#5A6B80]">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block size-2.5 rounded-full border border-white shadow-[0_1px_3px_rgba(13,33,56,0.35)]"
+                    style={{ backgroundColor: p.color }}
+                  />
+                  {p.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Areas: major areas only — the full list lives on /regions. */}
+        {topAreaChips.length > 0 && (
+          <section className="mt-5 lg:col-start-1 lg:row-start-2 lg:mt-4">
+            <div className="mb-2.5 flex items-baseline justify-between px-4 lg:px-0">
+              <h2 className="text-[15px] font-black tracking-tight text-[#0D2138]">エリアから探す</h2>
+              <Link href="/regions" className="text-xs font-extrabold text-[#FF5A47] hover:text-[#FF6B57]">
+                全エリアを見る
+              </Link>
+            </div>
+            <div className="flex gap-2 overflow-x-auto px-4 scrollbar-hide lg:flex-wrap lg:px-0">
+              {topAreaChips.map((a) => {
+                const on = regionParam === a.slug || regionParam === a.regionId;
+                return (
+                  <Link
+                    key={a.slug}
+                    href={`/regions/${a.slug}`}
+                    className={`shrink-0 rounded-full border-[1.5px] px-3.5 py-1.5 text-[12.5px] font-bold transition-colors ${
+                      on
+                        ? 'bg-[#0D2138] border-[#0D2138] text-white'
+                        : 'bg-white border-[#E3E9F2] text-[#0D2138] hover:border-[#0D2138]/30'
+                    }`}
+                  >
+                    {a.label}
+                    <span className={`ml-1 text-[11px] ${on ? 'text-[#FF6B57]' : 'text-[#FF5A47]'}`}>{a.count}</span>
+                  </Link>
+                );
+              })}
+              <Link
+                href="/regions"
+                className="shrink-0 rounded-full bg-[#0D2138] px-3.5 py-1.5 text-[12.5px] font-extrabold text-white transition-colors hover:bg-[#16324F]"
+              >
+                全エリアを見る
+              </Link>
+            </div>
+          </section>
+        )}
+
+        {/* Shop list */}
+        <section className="mt-6 lg:col-start-1 lg:row-start-3 lg:mt-5">
+          <div className="px-4 mb-3 flex items-baseline justify-between gap-3 lg:px-0">
+            <div className="flex items-baseline gap-2 min-w-0">
+              <h2 className="text-[19px] font-black tracking-tight text-[#0D2138] shrink-0">
+                {userLocation ? '近くのお店' : boundsActive ? 'このエリアのお店' : '評価の高いお店'}
+              </h2>
+              <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8] truncate">
+                {userLocation ? 'NEARBY' : boundsActive ? 'IN THIS AREA' : 'TOP RATED'}
+              </span>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-xs font-semibold text-[#8B8B93]">
+                {boundsActive
+                  ? `このエリアに ${inView.length} 店`
+                  : `${filtered.length} shops${userLocation ? ' nearby' : ''}`}
+              </span>
+              {boundsActive && (
+                <button
+                  onClick={clearAreaSearch}
+                  className="flex items-center gap-1 text-xs font-bold text-[#5A6B80] hover:text-[#0D2138]"
+                >
+                  <X className="size-3.5" />
+                  エリア指定を解除
+                </button>
+              )}
+              <button
+                onClick={toggleMap}
+                className="flex items-center gap-1 text-xs font-bold text-[#FF5A47]"
+              >
+                <MapPin className="size-3.5" />
+                {showMap ? 'Hide Map' : 'Show Map'}
+              </button>
+            </div>
+          </div>
+
+          <div className="px-4 space-y-3 pb-8 lg:px-0">
+            {filtered.length === 0 ? (
+              <p className="text-sm text-[#8B8B93] text-center py-12">
+                No shops match your filters.
+              </p>
+            ) : sorted.length === 0 ? (
+              <p className="text-sm text-[#8B8B93] text-center py-12">
+                No shops in this map area. Move the map and tap 「このエリアで再検索」, or clear the area filter.
+              </p>
+            ) : (
             <>
               {visibleItems.map(({ shop, isOpen, distance }, index) => (
                 <div key={shop.id}>
@@ -302,8 +398,9 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
               )}
             </>
           )}
-        </div>
-      </section>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
