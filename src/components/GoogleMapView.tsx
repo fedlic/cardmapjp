@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from '@/lib/google-maps';
+import { isWithinJapan } from '@/lib/geo';
 import type { Shop } from '@/types';
 
 export interface MapBounds {
@@ -156,8 +157,16 @@ export default function GoogleMapView({
     });
 
     if (fitToResults && shops.length > 0) {
-      const bounds = L.latLngBounds(shops.map((s) => [s.location.lat, s.location.lng] as [number, number]));
-      map.fitBounds(bounds.pad(0.08), { maxZoom: 16 });
+      // Fit only to shops inside Japan. A single row with wrong coordinates
+      // (e.g. a foreign listing matched by mistake — Trecaforest pointed at
+      // Wales, UK) would otherwise stretch the fitted viewport to a world
+      // view and make the area map useless. Out-of-Japan pins still render;
+      // they just cannot poison the initial viewport.
+      const inJapan = shops.filter((s) => isWithinJapan(s.location.lat, s.location.lng));
+      if (inJapan.length > 0) {
+        const bounds = L.latLngBounds(inJapan.map((s) => [s.location.lat, s.location.lng] as [number, number]));
+        map.fitBounds(bounds.pad(0.08), { maxZoom: 16 });
+      }
     }
 
     const notifyBounds = () => {
