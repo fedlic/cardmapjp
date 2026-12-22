@@ -49,7 +49,7 @@ export const SEASONAL_BANNERS: SeasonalBannerDef[] = [
     cta: 'Open Now',
     // Official mascot パックくん, Christmas version (Santa hat + ornament).
     image: '/mascot/pack-kun-christmas.webp',
-    imageAlt: 'パックくん クリスマスバージョン（CardMapJP公式マスコット）',
+    imageAlt: 'Pack-kun, the CardMapJP mascot — Christmas version',
     theme: {
       background:
         'linear-gradient(120deg, #0D2138 0%, #123B2A 55%, #5E1224 130%)',

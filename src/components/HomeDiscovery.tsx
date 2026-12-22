@@ -20,10 +20,9 @@ export interface TopRatedShop extends PhotoCardShop {
 export function TopRatedCarousel({ shops }: { shops: TopRatedShop[] }) {
   if (shops.length === 0) return null;
   return (
-    <section aria-label="人気のカードショップ" className="mt-6">
+    <section aria-label="Top Rated Shops" className="mt-6">
       <div className="mb-3 flex items-baseline justify-between px-4 lg:px-0">
-        <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">人気のカードショップ</h2>
-        <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8]">TOP RATED</span>
+        <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">Top Rated Shops</h2>
       </div>
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide lg:px-0">
         {shops.map((shop, i) => (
@@ -48,11 +47,11 @@ export interface AreaSummary {
 export function AreaPhotoCards({ areas }: { areas: AreaSummary[] }) {
   if (areas.length === 0) return null;
   return (
-    <section aria-label="エリアから探す" className="mt-6">
+    <section aria-label="Explore by Area" className="mt-6">
       <div className="mb-3 flex items-baseline justify-between px-4 lg:px-0">
-        <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">エリアから探す</h2>
+        <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">Explore by Area</h2>
         <Link href="/regions" className="flex items-center gap-1 text-xs font-extrabold text-[#FF5A47] hover:text-[#FF6B57]">
-          全エリアを見る
+          View all areas
           <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
@@ -75,11 +74,11 @@ export function AreaPhotoCards({ areas }: { areas: AreaSummary[] }) {
             <div className="absolute inset-0 bg-gradient-to-t from-[#0D2138]/85 via-[#0D2138]/25 to-transparent" aria-hidden="true" />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5">
               <div className="min-w-0">
-                <p className="truncate text-[19px] font-black leading-tight text-white">{area.name_jp}</p>
-                <p className="truncate text-[11.5px] font-bold text-white/75">{area.name_en}</p>
+                <p className="truncate text-[19px] font-black leading-tight text-white">{area.name_en}</p>
+                <p className="truncate text-[11.5px] font-bold text-white/75">{area.name_jp}</p>
               </div>
               <span className="shrink-0 rounded-full bg-[#FF5A47] px-2.5 py-1 text-[11px] font-extrabold leading-none text-white">
-                {area.count}店
+                {area.count} shops
               </span>
             </div>
           </Link>
@@ -88,9 +87,9 @@ export function AreaPhotoCards({ areas }: { areas: AreaSummary[] }) {
           href="/regions"
           className="flex h-[128px] w-[216px] shrink-0 snap-start flex-col items-start justify-end rounded-3xl bg-[#0D2138] p-3.5 transition-colors hover:bg-[#16324F] lg:w-auto"
         >
-          <p className="text-[19px] font-black leading-tight text-white">全エリア</p>
+          <p className="text-[19px] font-black leading-tight text-white">All Areas</p>
           <p className="mt-0.5 flex items-center gap-1 text-[11.5px] font-bold text-white/75">
-            {TOTAL_AREAS}エリアの一覧を見る
+            Browse all {TOTAL_AREAS} areas
             <ArrowRight className="size-3.5 text-[#FF6B57]" aria-hidden="true" />
           </p>
         </Link>
@@ -198,7 +197,7 @@ export function VintageSection({
             href="/?vintage=1"
             className="flex shrink-0 items-center gap-1 text-xs font-extrabold text-[#FF5A47] hover:text-[#FF6B57]"
           >
-            全{totalCount}店をフィルタで見る
+            View all {totalCount} shops
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -252,12 +251,12 @@ export function GuidesSection({ posts }: { posts: BlogCardPost[] }) {
   if (posts.length === 0) return null;
   const shownPosts = posts.slice(0, 4);
   return (
-    <section aria-label="コラム・ガイド" className="px-4 pt-8">
+    <section aria-label="Columns & Guides" className="px-4 pt-8">
       <div className="mx-auto max-w-6xl">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">コラム・ガイド</h2>
+          <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">Columns &amp; Guides</h2>
           <Link href="/blog" className="flex items-center gap-1 text-xs font-extrabold text-[#FF5A47] hover:text-[#FF6B57]">
-            ブログ一覧
+            All Columns
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -286,7 +285,7 @@ export function GuidesSection({ posts }: { posts: BlogCardPost[] }) {
               className="flex w-[272px] shrink-0 snap-start flex-col rounded-3xl border border-[#E3E9F2] bg-white p-4 shadow-[0_4px_16px_rgba(13,33,56,0.05)] transition-shadow hover:shadow-[0_10px_28px_rgba(13,33,56,0.12)] lg:w-auto"
             >
               <span className="inline-block self-start rounded-full bg-[#0D2138] px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
-                コラム
+                COLUMN
               </span>
               <h3 className="mt-2.5 line-clamp-2 text-[15px] font-extrabold leading-snug text-[#0D2138]">
                 {post.title}
