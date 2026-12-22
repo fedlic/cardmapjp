@@ -20,6 +20,8 @@ interface GoogleMapViewProps {
   userLocation?: { lat: number; lng: number } | null;
   /** Called once after the map is created and on every 'moveend'. Output only — never feeds back into the map. */
   onBoundsChange?: (bounds: MapBounds) => void;
+  /** Called when the user starts dragging or zooming the map themselves. */
+  onInteract?: () => void;
   /** Fit the viewport to the shop markers instead of using initialCenter / initialZoom. */
   fitToResults?: boolean;
 }
@@ -28,17 +30,56 @@ function toMapBounds(b: L.LatLngBounds): MapBounds {
   return { north: b.getNorth(), south: b.getSouth(), east: b.getEast(), west: b.getWest() };
 }
 
-// SVG-based marker to avoid Tailwind preflight breaking <img> sizing/anchor
-const redIcon = L.divIcon({
-  className: '',
-  html: `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41" style="display:block;">
-    <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="#E3350D"/>
-    <circle cx="12.5" cy="12.5" r="6" fill="white"/>
-  </svg>`,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-});
+// Pin categories (v2): a shop gets exactly one pin style, by priority —
+//   1. topRated  ★ rating >= 4.7 with >= 100 reviews  → coral
+//   2. psa       sells PSA graded cards               → navy, "PSA"
+//   3. box       sells booster boxes                   → navy, "BOX"
+//   4. en        English-speaking staff                → teal, "EN"
+//   5. standard  everything else                       → slate, plain dot
+// The same priority and colors are shown in the map legend (ShopListClient).
+export type PinCategory = 'topRated' | 'psa' | 'box' | 'en' | 'standard';
+
+export function pinCategoryForShop(shop: Shop): PinCategory {
+  if (
+    shop.google_rating != null &&
+    shop.google_rating >= 4.7 &&
+    (shop.google_review_count ?? 0) >= 100
+  ) {
+    return 'topRated';
+  }
+  if (shop.sells_psa_graded) return 'psa';
+  if (shop.sells_booster_box) return 'box';
+  if (shop.english_staff) return 'en';
+  return 'standard';
+}
+
+const PIN_STYLE: Record<PinCategory, { bg: string; label: string; size: number }> = {
+  topRated: { bg: '#FF6B57', label: '★', size: 30 },
+  psa: { bg: '#0D2138', label: 'PSA', size: 34 },
+  box: { bg: '#0D2138', label: 'BOX', size: 34 },
+  en: { bg: '#15917B', label: 'EN', size: 30 },
+  standard: { bg: '#7A8798', label: '', size: 22 },
+};
+
+const pinIconCache = new Map<PinCategory, L.DivIcon>();
+
+function pinIcon(category: PinCategory): L.DivIcon {
+  const cached = pinIconCache.get(category);
+  if (cached) return cached;
+  const { bg, label, size } = PIN_STYLE[category];
+  const fontSize = label.length > 1 ? 8.5 : 12;
+  const icon = L.divIcon({
+    className: '',
+    html: `<div style="width:${size}px;height:${size}px;background:${bg};border:2.5px solid #fff;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);box-shadow:0 3px 8px rgba(13,33,56,.35);display:flex;align-items:center;justify-content:center;">
+      <span style="transform:rotate(45deg);color:#fff;font-family:sans-serif;font-weight:900;font-size:${fontSize}px;line-height:1;">${label}</span>
+    </div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size],
+    popupAnchor: [0, -size],
+  });
+  pinIconCache.set(category, icon);
+  return icon;
+}
 
 // 現在地マーカー（青い丸）
 const userIcon = L.divIcon({
@@ -60,14 +101,19 @@ export default function GoogleMapView({
   initialZoom,
   userLocation,
   onBoundsChange,
+  onInteract,
   fitToResults = false,
 }: GoogleMapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  // Keep the latest callback in a ref so a new function identity never re-creates the map.
+  // Keep the latest callbacks in refs so a new function identity never re-creates the map.
   const onBoundsChangeRef = useRef(onBoundsChange);
   useEffect(() => {
     onBoundsChangeRef.current = onBoundsChange;
   }, [onBoundsChange]);
+  const onInteractRef = useRef(onInteract);
+  useEffect(() => {
+    onInteractRef.current = onInteract;
+  }, [onInteract]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -93,15 +139,17 @@ export default function GoogleMapView({
         .addTo(map);
     }
 
-    // ショップマーカー
+    // ショップマーカー（カテゴリ別ピン）
     shops.forEach((shop) => {
-      const marker = L.marker([shop.location.lat, shop.location.lng], { icon: redIcon });
+      const marker = L.marker([shop.location.lat, shop.location.lng], {
+        icon: pinIcon(pinCategoryForShop(shop)),
+      });
       marker.bindPopup(`
         <div style="min-width:160px;font-family:sans-serif;">
           <div style="font-weight:700;font-size:14px;margin-bottom:2px;">${escapeHtml(shop.name_en)}</div>
           <div style="font-size:12px;color:#6b7280;">${escapeHtml(shop.name_jp ?? '')}</div>
           ${shop.google_rating ? `<div style="font-size:12px;margin-top:4px;"><span style="color:#FFCB05;">&#9733;</span> ${shop.google_rating}</div>` : ''}
-          <a href="/shops/${shop.id}" style="font-size:12px;color:#E3350D;text-decoration:none;display:inline-block;margin-top:6px;font-weight:500;">View Details &rarr;</a>
+          <a href="/shops/${shop.id}" style="font-size:12px;color:#FF5A47;text-decoration:none;display:inline-block;margin-top:6px;font-weight:500;">View Details &rarr;</a>
         </div>
       `);
       marker.addTo(map);
@@ -115,11 +163,18 @@ export default function GoogleMapView({
     const notifyBounds = () => {
       onBoundsChangeRef.current?.(toMapBounds(map.getBounds()));
     };
+    const notifyInteract = () => {
+      onInteractRef.current?.();
+    };
     notifyBounds();
     map.on('moveend', notifyBounds);
+    // Only genuine user gestures count as interaction — programmatic moves
+    // (fitBounds, initial centering) do not fire dragstart/zoomstart.
+    map.on('dragstart zoomstart', notifyInteract);
 
     return () => {
       map.off('moveend', notifyBounds);
+      map.off('dragstart zoomstart', notifyInteract);
       map.remove();
     };
   }, [shops, initialCenter, initialZoom, userLocation, fitToResults]);
