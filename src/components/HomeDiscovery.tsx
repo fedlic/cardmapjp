@@ -118,16 +118,18 @@ export function EnglishFriendlySection({
   if (shops.length === 0) return null;
   return (
     <section aria-label="English-friendly shops" className="px-4 pt-8">
-      <div className="mx-auto max-w-6xl rounded-[28px] bg-[#0D2138] p-5 shadow-[0_14px_36px_rgba(13,33,56,0.28)] sm:p-6">
+      {/* Light treatment (2026-12-23): no navy panel — the white photo
+          cards carry the section, same as Vintage below. Navy is ink only. */}
+      <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-[21px] font-black leading-tight tracking-tight text-white">
+            <h2 className="text-[21px] font-black leading-tight tracking-tight text-[#0D2138]">
               English-friendly shops
-              <span className="ml-2 align-middle text-[13px] font-extrabold text-[#FF6B57]">
+              <span className="ml-2 align-middle text-[13px] font-extrabold text-[#FF5A47]">
                 英語が通じるお店 TOP5
               </span>
             </h2>
-            <p className="mt-1.5 max-w-xl text-[12.5px] font-semibold leading-relaxed text-white/70">
+            <p className="mt-1.5 max-w-xl text-[12.5px] font-semibold leading-relaxed text-[#7A8798]">
               Shops with English-speaking staff, ranked by visitor ratings — {totalCount} shops
               across Japan report English-speaking staff.
             </p>
