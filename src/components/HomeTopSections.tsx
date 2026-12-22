@@ -1,64 +1,8 @@
-import Link from 'next/link';
-import { ArrowUpRight, MapPin, MessagesSquare } from 'lucide-react';
+import { ArrowUpRight, MessagesSquare } from 'lucide-react';
 
-// Design A (TCGMAP-unified): navy #0D2138 base + coral #FF6B57/#FF5A47 accent.
-// Server-rendered top-of-home sections: hero, JTI Discord banner, partners.
-
-const HERO_AREAS = [
-  { slug: 'akihabara', label: '秋葉原' },
-  { slug: 'ikebukuro', label: '池袋' },
-  { slug: 'nipponbashi', label: '大阪・日本橋' },
-  { slug: 'osu', label: '名古屋・大須' },
-  { slug: 'tenjin-hakata', label: '福岡・天神' },
-] as const;
-
-export function HomeHero({ counts }: { counts: { shops: number; areas: number } | null }) {
-  return (
-    <section className="bg-[#0D2138] text-white">
-      <div className="mx-auto max-w-6xl px-4 pt-8 pb-7">
-        <p className="text-[10px] font-extrabold tracking-[0.28em] text-[#FF6B57]">
-          JAPAN TCG SHOP MAP
-        </p>
-        <h1 className="mt-2 text-[28px] font-black leading-tight tracking-tight sm:text-4xl">
-          日本全国のカードショップを、
-          <br className="sm:hidden" />
-          地図で探そう。
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[13.5px] font-medium leading-relaxed text-white/70">
-          Pokemon &amp; TCG shops across Japan — with English support info, directions,
-          and visitor tips.
-        </p>
-        {counts && (
-          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold">
-            <MapPin className="size-4 text-[#FF6B57]" aria-hidden="true" />
-            <span>
-              全国 <span className="text-[#FF6B57]">{counts.shops}</span> 店舗
-              <span className="mx-1.5 text-white/40">/</span>
-              <span className="text-[#FF6B57]">{counts.areas}</span> エリア掲載中
-            </span>
-          </p>
-        )}
-        <div className="mt-4 flex gap-2 overflow-x-auto scrollbar-hide">
-          {HERO_AREAS.map((a) => (
-            <Link
-              key={a.slug}
-              href={`/regions/${a.slug}`}
-              className="shrink-0 rounded-full border border-white/25 px-3.5 py-1.5 text-[12.5px] font-bold text-white/90 transition-colors hover:border-[#FF6B57] hover:text-white"
-            >
-              {a.label}
-            </Link>
-          ))}
-          <Link
-            href="/regions"
-            className="shrink-0 rounded-full bg-[#FF6B57] px-3.5 py-1.5 text-[12.5px] font-extrabold text-white transition-colors hover:bg-[#FF5A47]"
-          >
-            全エリアを見る
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
+// Below-the-list home sections (v2, map-first): JTI Discord banner, partners,
+// release schedule. Design A palette: navy #0D2138 + coral #FF6B57/#FF5A47.
+// These render BELOW the shop list so promotion never pushes the map down.
 
 export function DiscordBanner() {
   return (
@@ -98,6 +42,7 @@ const RELEASES = [
     brand: 'ONE PIECE',
     name: 'EAST BLUE [EB-06]',
     release: 'Sat, Jan 30, 2027',
+    releaseDate: '2027-01-30',
     price: '¥240 (tax incl.)',
     amazon:
       'https://www.amazon.co.jp/s?k=%E3%83%AF%E3%83%B3%E3%83%94%E3%83%BC%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%89%20EB-06&tag=fedlic-22',
@@ -106,6 +51,7 @@ const RELEASES = [
     brand: 'Pokémon',
     name: 'Expansion Pack “Hadou Seeker”',
     release: 'Fri, Nov 27, 2026',
+    releaseDate: '2026-11-27',
     price: '¥200 (tax incl.)',
     amazon:
       'https://www.amazon.co.jp/s?k=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E6%B3%A2%E5%8B%95%E3%81%AE%E6%8E%A2%E6%B1%82%E8%80%85&tag=fedlic-22',
@@ -114,13 +60,30 @@ const RELEASES = [
     brand: 'ONE PIECE',
     name: 'Divine Domination [OP-18]',
     release: 'Sat, Nov 21, 2026',
+    releaseDate: '2026-11-21',
     price: '¥240 (tax incl.)',
     amazon:
       'https://www.amazon.co.jp/s?k=%E3%83%AF%E3%83%B3%E3%83%94%E3%83%BC%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%89%20OP-18&tag=fedlic-22',
   },
 ] as const;
 
+/** Today's date (YYYY-MM-DD) in Asia/Tokyo, for future-only release filtering. */
+function todayInTokyo(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
 export function ReleaseScheduleSection() {
+  // v2: upcoming releases only — past releases (e.g. the Nov 2026 sets after
+  // their release dates) must not linger in a "new releases" section.
+  const today = todayInTokyo();
+  const upcoming = RELEASES.filter((r) => r.releaseDate >= today);
+  if (upcoming.length === 0) return null;
+
   return (
     <section aria-label="発売スケジュール" className="px-4 pt-6">
       <div className="mx-auto max-w-6xl">
@@ -131,7 +94,7 @@ export function ReleaseScheduleSection() {
           </span>
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {RELEASES.map((r) => (
+          {upcoming.map((r) => (
             <div
               key={r.name}
               className="rounded-3xl border border-[#E3E9F2] bg-white p-4 shadow-[0_4px_16px_rgba(13,33,56,0.05)]"
