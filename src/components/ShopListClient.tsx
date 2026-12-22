@@ -61,9 +61,11 @@ interface ShopListClientProps {
   topRatedSlot?: React.ReactNode;
   /** Server-rendered area photo cards; replaces the area chip row when given. */
   areaSlot?: React.ReactNode;
+  /** Server-rendered seasonal banner, shown directly above the search box. */
+  seasonalSlot?: React.ReactNode;
 }
 
-export default function ShopListClient({ shops, topRatedSlot, areaSlot }: ShopListClientProps) {
+export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonalSlot }: ShopListClientProps) {
   const searchParams = useSearchParams();
   // The top page starts WITHOUT the map (2026-12-23 decision): nationwide
   // pins are too dense to read, and most visitors arrive with an area in
@@ -305,6 +307,9 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot }: ShopLi
             under the header. Desktop: top of the list column. The page body
             is search → filters → areas → shop list; the map is on-demand. */}
         <div className="px-4 pt-3 lg:col-start-1 lg:row-start-1 lg:px-0 lg:pt-4">
+          {/* Seasonal banner slot (HappyCow-style): directly above the
+              search box. Renders nothing outside its display window. */}
+          {seasonalSlot}
           {filterBar}
           <button
             onClick={toggleMap}

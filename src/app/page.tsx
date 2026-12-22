@@ -17,6 +17,7 @@ import {
   type BlogCardPost,
 } from '@/components/HomeDiscovery';
 import ShopListClient from '@/components/ShopListClient';
+import SeasonalBanner from '@/components/SeasonalBanner';
 import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
 import { hasInquired } from '@/lib/inquiries';
 import { REGION_CONFIGS, getRegionIds } from '@/lib/regions';
@@ -190,6 +191,7 @@ export default async function HomePage() {
       }>
         <ShopListClient
           shops={shops}
+          seasonalSlot={<SeasonalBanner />}
           topRatedSlot={<TopRatedCarousel shops={topRated} />}
           areaSlot={<AreaPhotoCards areas={areaSummaries} />}
         />
