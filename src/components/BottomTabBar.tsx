@@ -1,17 +1,37 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Map, Newspaper, UserCircle } from 'lucide-react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Home, Map, MapPin, Newspaper } from 'lucide-react';
 
-const tabs = [
-  { href: '/', label: 'Map', icon: Map },
-  { href: '/feed', label: 'Feed', icon: Newspaper },
-  { href: '/profile', label: 'Profile', icon: UserCircle },
-] as const;
-
+// Mobile bottom tab bar (hidden on md+ — the desktop header nav covers
+// those routes). Four tabs since 2026-12-23: Home / Map / Areas / Columns.
+// Profile moved to the header account cluster; Feed stays reachable from
+// the header nav and its page is unchanged.
 export default function BottomTabBar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // The Map tab deep-links to the top page with the map open (/?map=1,
+  // handled by ShopListClient); Home is the same page with the map closed,
+  // so the two are told apart by the query param.
+  const mapOpen = pathname === '/' && searchParams.get('map') === '1';
+
+  const tabs = [
+    { href: '/', label: 'Home', icon: Home, active: pathname === '/' && !mapOpen },
+    { href: '/?map=1', label: 'Map', icon: Map, active: mapOpen },
+    {
+      href: '/regions',
+      label: 'Areas',
+      icon: MapPin,
+      active: pathname.startsWith('/regions'),
+    },
+    {
+      href: '/blog',
+      label: 'Columns',
+      icon: Newspaper,
+      active: pathname.startsWith('/blog'),
+    },
+  ] as const;
 
   return (
     <nav
@@ -19,14 +39,13 @@ export default function BottomTabBar() {
       style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
     >
       <div className="flex items-center justify-around h-16 px-1.5">
-        {tabs.map(({ href, label, icon: Icon }) => {
-          const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+        {tabs.map(({ href, label, icon: Icon, active }) => {
           return (
             <Link
               key={href}
               href={href}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 rounded-full px-5 py-1.5 transition-colors ${
+              className={`flex flex-col items-center gap-0.5 rounded-full px-4 py-1.5 transition-colors ${
                 active ? 'text-white' : 'text-white/50 hover:text-white'
               }`}
             >

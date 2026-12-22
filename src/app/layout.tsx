@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react";
@@ -149,7 +150,11 @@ export default function RootLayout({
           </nav>
         </header>
         <main className="pb-28 md:pb-0">{children}</main>
-        <BottomTabBar />
+        {/* BottomTabBar reads useSearchParams (Map tab active state), so it
+            needs a Suspense boundary in the root layout. */}
+        <Suspense fallback={null}>
+          <BottomTabBar />
+        </Suspense>
         {/* pb-28 on mobile keeps the footer clear of the fixed BottomTabBar */}
         <footer className="mt-8 bg-[#0D2138] px-4 pt-10 pb-28 md:pb-10 text-white">
           <div className="max-w-6xl mx-auto">
@@ -175,7 +180,7 @@ export default function RootLayout({
                 <Link href="/regions" className="text-white/70 hover:text-white transition-colors">Regions</Link>
                 <Link href="/blog" className="text-white/70 hover:text-white transition-colors">Blog</Link>
                 <Link href="/contact" className="text-white/70 hover:text-white transition-colors">
-                  店舗の方へ（掲載・修正依頼）
+                  For Shop Owners（掲載・修正依頼）
                 </Link>
                 <a href="mailto:info@fedlic.tokyo" className="text-white/70 hover:text-white transition-colors">Contact</a>
                 <Link href="/privacy" className="text-white/70 hover:text-white transition-colors">Privacy Policy</Link>
