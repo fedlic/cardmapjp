@@ -104,10 +104,11 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* v2 (map-first): the first screen is the tool itself — search,
-          filters, map, and the start of the shop list. Promotional sections
-          (Discord, partners, releases, app) live below the shop list,
-          HappyCow-style, so monetization never pushes the map down. */}
+      {/* Layout (2026-12-23): the top page starts WITHOUT the map — search,
+          filters, areas, then the shop list (HappyCow's homepage has no map
+          either; nationwide pins were too dense to read). The map opens
+          on-demand via 「地図で見る」 in ShopListClient. Promotional sections
+          (Discord, partners, releases, app) live below the shop list. */}
       <Suspense fallback={
         <div className="px-4 py-6 space-y-3">
           {Array.from({ length: 6 }).map((_, i) => (
