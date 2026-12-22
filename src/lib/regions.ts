@@ -635,7 +635,7 @@ export const REGION_CONFIGS: Record<string, RegionConfig> = {
     city: 'Kobe',
     prefecture: 'Hyogo',
     region_id: 'ab000000-0000-0000-0000-000000000001',
-    center: { lat: 35.1915, lng: 135.1905 },
+    center: { lat: 34.6932, lng: 135.1956 },
     meta_title: 'Best Pokemon Card Shops in Kobe / Sannomiya (2025 Guide) | CardMapJP',
     meta_description:
       'Complete guide to 10+ Pokemon card shops in Kobe Sannomiya area. Booster boxes, rare singles, graded cards. Tips for foreign visitors.',
@@ -1246,7 +1246,7 @@ export const REGION_CENTERS: Record<string, { lat: number; lng: number }> = {
   kanazawa: { lat: 36.5613, lng: 136.6562 },
   'tenjin-hakata': { lat: 33.5902, lng: 130.3986 },
   kumamoto: { lat: 32.8032, lng: 130.7079 },
-  naha: { lat: 26.3344, lng: 127.6809 },
+  naha: { lat: 26.2257, lng: 127.6945 },
   hiroshima: { lat: 34.3955, lng: 132.4596 },
   okayama: { lat: 34.6551, lng: 133.9195 },
   sapporo: { lat: 43.0621, lng: 141.3544 },
