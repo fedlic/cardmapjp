@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { REGION_CONFIGS, getRegionIds } from '@/lib/regions';
+import { isTopRatedShop } from '@/lib/rating';
+import ShopPhoto from '@/components/ShopPhoto';
 import type { Shop } from '@/types';
 
 interface ShopCardProps {
@@ -19,21 +21,31 @@ function formatWalkTime(km: number): string {
 }
 
 // Region name lookup (static config) for the meta line.
-const REGION_NAME_BY_ID: Record<string, string> = Object.fromEntries(
+export const REGION_NAME_BY_ID: Record<string, string> = Object.fromEntries(
   Object.values(REGION_CONFIGS).flatMap((r) => getRegionIds(r).map((id) => [id, r.name_jp] as const)),
 );
 
 // Decorative thumbnail gradients, picked deterministically from the shop id.
+// Doubles as the placeholder artwork behind (or instead of) a Places photo.
 const THUMB_GRADIENTS = [
   'from-[#FF6B57] to-[#FF8A5C]',
   'from-[#0D2138] to-[#2C4A73]',
   'from-[#123A5F] to-[#FF6B57]',
 ];
 
-function thumbGradient(id: string): string {
+export function thumbGradient(id: string): string {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
   return THUMB_GRADIENTS[h % THUMB_GRADIENTS.length];
+}
+
+/** Coral ribbon shown on photos of top-rated shops (HappyCow "Friend" tag role). */
+export function TopRatedRibbon() {
+  return (
+    <span className="absolute left-0 top-2 z-10 rounded-r-full bg-[#FF5A47] py-[3px] pl-2 pr-2.5 text-[9.5px] font-black leading-none text-white shadow-[0_2px_8px_rgba(255,90,71,0.45)]">
+      ★ TOP RATED
+    </span>
+  );
 }
 
 function Tag({ children, className = 'bg-[#EAF0F7] text-[#5A6B80]' }: { children: React.ReactNode; className?: string }) {
@@ -48,27 +60,36 @@ export default function ShopCard({ shop, isOpen, distance }: ShopCardProps) {
   const closed = shop.is_closed;
   const regionName = REGION_NAME_BY_ID[shop.region_id];
   const initial = (shop.name_jp || shop.name_en || '?').trim().charAt(0);
+  const topRated = !closed && isTopRatedShop(shop);
 
   return (
     <Link href={`/shops/${shop.id}`} className="block">
       <div
-        className={`flex gap-3.5 rounded-3xl border border-[#E3E9F2] p-3.5 transition-shadow ${
+        className={`flex overflow-hidden rounded-3xl border border-[#E3E9F2] transition-shadow ${
           closed
             ? 'bg-gray-50 opacity-60'
             : 'bg-white shadow-[0_4px_16px_rgba(13,33,56,0.05)] hover:shadow-[0_8px_24px_rgba(13,33,56,0.10)]'
         }`}
       >
-        {/* Thumbnail (initial of the shop name) */}
+        {/* Photo (Places) over a gradient placeholder with the shop initial */}
         <div
-          aria-hidden="true"
-          className={`flex size-[74px] shrink-0 items-center justify-center rounded-[17px] bg-gradient-to-br text-[27px] font-black text-white ${
+          className={`relative min-h-[138px] w-[118px] shrink-0 self-stretch bg-gradient-to-br ${
             closed ? 'from-gray-300 to-gray-400' : thumbGradient(shop.id)
           }`}
         >
-          {initial}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center text-[34px] font-black text-white"
+          >
+            {initial}
+          </span>
+          {!closed && (
+            <ShopPhoto shopId={shop.id} hasPlace={!!shop.google_place_id} alt={shop.name_en} />
+          )}
+          {topRated && <TopRatedRibbon />}
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 p-3.5">
           {/* Name */}
           <h3
             className={`text-[16px] font-extrabold leading-snug truncate ${
@@ -98,6 +119,13 @@ export default function ShopCard({ shop, isOpen, distance }: ShopCardProps) {
             )}
           </div>
 
+          {/* Short description (AI summary, present for about half the shops) */}
+          {shop.ai_summary && (
+            <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-[#7A8798]">
+              {shop.ai_summary}
+            </p>
+          )}
+
           {/* Tags (only from existing shop fields) */}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {closed && <Tag className="bg-red-100 text-red-700">Permanently Closed</Tag>}
@@ -105,6 +133,7 @@ export default function ShopCard({ shop, isOpen, distance }: ShopCardProps) {
             {shop.english_staff && <Tag>EN Staff</Tag>}
             {shop.sells_psa_graded && <Tag>PSA</Tag>}
             {shop.sells_booster_box && <Tag>BOX</Tag>}
+            {shop.sells_vintage && <Tag>Vintage</Tag>}
             {shop.beginner_friendly && <Tag>Beginner</Tag>}
           </div>
         </div>
