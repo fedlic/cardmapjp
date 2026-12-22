@@ -22,3 +22,12 @@ function toRad(deg: number): number {
 export function formatDistance(km: number): string {
   return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
 }
+
+/**
+ * Generous bounding box covering all of Japan (Okinawa to Hokkaido).
+ * Used to keep one bad row (e.g. a foreign Google listing matched by
+ * mistake) from poisoning map viewport fitting.
+ */
+export function isWithinJapan(lat: number, lng: number): boolean {
+  return lat >= 20 && lat <= 46.5 && lng >= 122 && lng <= 154;
+}
