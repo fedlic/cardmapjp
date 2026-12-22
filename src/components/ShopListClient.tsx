@@ -205,8 +205,8 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
               />
             </div>
             <div className="absolute top-3.5 inset-x-3.5 z-10">{filterBar}</div>
-            <div className="absolute left-3.5 bottom-3.5 z-10 rounded-[14px] bg-[#101014]/90 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm pointer-events-none">
-              全国 <span className="text-[#FFCB05]">{shops.length}</span> 店舗を掲載中
+            <div className="absolute left-3.5 bottom-3.5 z-10 rounded-[14px] bg-[#0D2138]/90 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm pointer-events-none">
+              全国 <span className="text-[#FF6B57]">{shops.length}</span> 店舗を掲載中
             </div>
           </div>
         ) : (
@@ -218,8 +218,8 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
       {areaChips.length > 0 && (
         <section className="mt-7">
           <div className="px-4 mb-3 flex items-baseline justify-between">
-            <h2 className="text-[19px] font-black tracking-tight text-[#101014]">エリアから探す</h2>
-            <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#B5B5BC]">AREAS</span>
+            <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">エリアから探す</h2>
+            <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8]">AREAS</span>
           </div>
           <div className="flex gap-2 px-4 overflow-x-auto scrollbar-hide">
             {areaChips.map((a) => {
@@ -230,12 +230,12 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
                   href={`/regions/${a.slug}`}
                   className={`shrink-0 rounded-full border-[1.5px] px-4 py-2 text-[13px] font-bold transition-colors ${
                     on
-                      ? 'bg-[#101014] border-[#101014] text-white'
-                      : 'bg-white border-[#E6E6E0] text-[#101014] hover:border-[#101014]/30'
+                      ? 'bg-[#0D2138] border-[#0D2138] text-white'
+                      : 'bg-white border-[#E3E9F2] text-[#0D2138] hover:border-[#0D2138]/30'
                   }`}
                 >
                   {a.label}
-                  <span className={`ml-1 text-[11px] ${on ? 'text-[#FFCB05]' : 'text-[#E3350D]'}`}>{a.count}</span>
+                  <span className={`ml-1 text-[11px] ${on ? 'text-[#FF6B57]' : 'text-[#FF5A47]'}`}>{a.count}</span>
                 </Link>
               );
             })}
@@ -247,10 +247,10 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
       <section className="mt-7">
         <div className="px-4 mb-3 flex items-baseline justify-between gap-3">
           <div className="flex items-baseline gap-2 min-w-0">
-            <h2 className="text-[19px] font-black tracking-tight text-[#101014] shrink-0">
+            <h2 className="text-[19px] font-black tracking-tight text-[#0D2138] shrink-0">
               {userLocation ? '近くのお店' : boundsActive ? 'このエリアのお店' : '評価の高いお店'}
             </h2>
-            <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#B5B5BC] truncate">
+            <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8] truncate">
               {userLocation ? 'NEARBY' : boundsActive ? 'IN THIS AREA' : 'TOP RATED'}
             </span>
           </div>
@@ -262,7 +262,7 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
             </span>
             <button
               onClick={toggleMap}
-              className="flex items-center gap-1 text-xs font-bold text-[#E3350D]"
+              className="flex items-center gap-1 text-xs font-bold text-[#FF5A47]"
             >
               <MapPin className="size-3.5" />
               {showMap ? 'Hide Map' : 'Show Map'}
@@ -297,7 +297,7 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
               ))}
               {hasMore && (
                 <div ref={sentinelRef} className="flex justify-center py-4">
-                  <div className="w-5 h-5 border-2 border-gray-200 border-t-[#E3350D] rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-gray-200 border-t-[#FF5A47] rounded-full animate-spin" />
                 </div>
               )}
             </>

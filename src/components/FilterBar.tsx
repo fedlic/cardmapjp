@@ -75,15 +75,15 @@ export default function FilterBar({
 
   const pillBase =
     'shrink-0 rounded-full text-[12px] font-bold transition-colors select-none px-3.5 py-1.5 shadow-[0_4px_12px_rgba(16,16,20,0.10)]';
-  const pillOn = 'bg-[#101014] text-white';
-  const pillOff = 'bg-white text-[#55555E] hover:text-[#101014]';
+  const pillOn = 'bg-[#0D2138] text-white';
+  const pillOff = 'bg-white text-[#5A6B80] hover:text-[#0D2138]';
 
   return (
     <div>
       {/* Search pill */}
       <div className="relative">
         <Search
-          className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[#E3350D]"
+          className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[#FF5A47]"
           strokeWidth={3}
         />
         <input
@@ -92,7 +92,7 @@ export default function FilterBar({
           placeholder="Search shops..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full pl-11 pr-10 py-3 text-sm font-semibold text-[#101014] placeholder:text-[#55555E] rounded-full bg-white shadow-[0_6px_20px_rgba(16,16,20,0.15)] focus:outline-none focus:ring-2 focus:ring-[#101014]/10 transition-shadow"
+          className="w-full pl-11 pr-10 py-3 text-sm font-semibold text-[#0D2138] placeholder:text-[#5A6B80] rounded-full bg-white shadow-[0_6px_20px_rgba(16,16,20,0.15)] focus:outline-none focus:ring-2 focus:ring-[#0D2138]/15 transition-shadow"
         />
         {searchQuery && (
           <button
@@ -109,7 +109,7 @@ export default function FilterBar({
         {/* Near Me button */}
         <button
           onClick={onNearMeToggle}
-          className={`${pillBase} flex items-center gap-1 ${nearMeActive ? 'bg-[#E3350D] text-white' : pillOff}`}
+          className={`${pillBase} flex items-center gap-1 ${nearMeActive ? 'bg-[#FF5A47] text-white' : pillOff}`}
         >
           <Navigation className={`size-3.5 ${nearMeStatus === 'loading' ? 'animate-pulse' : ''}`} />
           Near Me

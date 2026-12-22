@@ -26,7 +26,7 @@ export default function AppStoreCta() {
 
   return (
     <section aria-label="アプリをダウンロード" className="px-4 pt-4">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[26px] bg-[#101014] p-[22px] text-white">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[26px] bg-[#0D2138] p-[22px] text-white">
         <Smartphone
           className="pointer-events-none absolute -bottom-6 -right-4 size-32 text-white/[0.06]"
           aria-hidden="true"
@@ -46,17 +46,17 @@ export default function AppStoreCta() {
           />
         </svg>
         <MapPin
-          className="pointer-events-none absolute right-[26px] top-4 size-5 text-[#FFCB05]/40"
+          className="pointer-events-none absolute right-[26px] top-4 size-5 text-[#FF6B57]/50"
           aria-hidden="true"
         />
         <div className="relative">
-          <span className="block text-[9px] font-extrabold tracking-[2.5px] text-[#FFCB05]">
+          <span className="block text-[9px] font-extrabold tracking-[2.5px] text-[#FF6B57]">
             CARDMAPJP APP
           </span>
           <span className="mt-[7px] block text-xl font-black leading-snug">
             CardMapJPアプリ
           </span>
-          <span className="mt-1.5 block text-[12.5px] leading-relaxed text-[#bdbdc6]">
+          <span className="mt-1.5 block text-[12.5px] leading-relaxed text-white/65">
             地図とショップ情報をスマホでチェック
           </span>
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
@@ -64,14 +64,14 @@ export default function AppStoreCta() {
               href={appDownloadLinks.ios.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#101014] transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#0D2138] transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2138]"
             >
               <Apple className="size-4 shrink-0" aria-hidden="true" />
               <span>{appDownloadLinks.ios.label}</span>
             </a>
             <a
               href={appDownloadLinks.android.href}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-extrabold text-white ring-1 ring-white/50 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-extrabold text-white ring-1 ring-white/50 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2138]"
             >
               <Bot className="size-4 shrink-0" aria-hidden="true" />
               <span>Android APK</span>
