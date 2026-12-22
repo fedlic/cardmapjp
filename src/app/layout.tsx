@@ -60,7 +60,7 @@ const jsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D2138",
+  themeColor: "#FFFFFF",
 };
 
 export const metadata: Metadata = {
@@ -120,27 +120,30 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <header className="bg-[#0D2138] text-white px-4 pt-4 pb-3 flex items-center justify-between shrink-0 z-50">
+        {/* Light header (2026-12-23, HappyCow-style): white base with a
+            hairline rule — navy is ink here, not a colour band. The only
+            colour in the header is the coral logo accent and Login pill. */}
+        <header className="bg-white text-[#0D2138] border-b border-[#0D2138]/10 px-4 pt-4 pb-3 flex items-center justify-between shrink-0 z-50">
           <Link href="/" className="flex flex-col leading-none" aria-label="CardMapJP home">
             <span className="text-[22px] font-black tracking-[-0.03em]">
               CardMap<span className="text-[#FF6B57]">JP</span>
               <span className="text-[#FF6B57]">.</span>
             </span>
-            <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-white/50">
+            <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-[#0D2138]/45">
               CARD SHOP MAP — JAPAN
             </span>
           </Link>
           <nav className="flex items-center gap-3 text-sm font-bold">
-            <Link href="/" className="text-white/70 hover:text-white transition-colors">
+            <Link href="/" className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors">
               Home
             </Link>
-            <Link href="/regions" className="text-white/70 hover:text-white transition-colors">
+            <Link href="/regions" className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors">
               Regions
             </Link>
-            <Link href="/feed" className="text-white/70 hover:text-white transition-colors hidden md:inline">
+            <Link href="/feed" className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden md:inline">
               Feed
             </Link>
-            <Link href="/blog" className="text-white/70 hover:text-white transition-colors hidden md:inline">
+            <Link href="/blog" className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden md:inline">
               Blog
             </Link>
             {/* AuthButton is styled for a dark background; give it a coral pill. */}
