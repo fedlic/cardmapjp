@@ -2,6 +2,12 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { createPublicServerClient } from '@/lib/supabase/server';
 import AppStoreCta from '@/components/AppStoreCta';
+import {
+  DiscordBanner,
+  HomeHero,
+  PartnersSection,
+  ReleaseScheduleSection,
+} from '@/components/HomeTopSections';
 import ShopListClient from '@/components/ShopListClient';
 import { sortByWeightedRating } from '@/lib/rating';
 import type { Shop, ShopRow } from '@/types';
@@ -97,8 +103,19 @@ export default async function HomePage() {
   // Order by Bayesian-weighted rating so a 5.0 with 2 reviews doesn't outrank a 4.6 with 300.
   const shops = sortByWeightedRating((data as unknown as ShopRow[]).map(rowToShop));
 
+  // Real counts for the hero, derived from the rows this query actually
+  // returned (same source as the shop list, so the numbers always match).
+  const heroCounts = {
+    shops: shops.length,
+    areas: new Set(shops.map((s) => s.region_id).filter(Boolean)).size,
+  };
+
   return (
     <>
+      <HomeHero counts={heroCounts} />
+      <DiscordBanner />
+      <PartnersSection />
+      <ReleaseScheduleSection />
       <AppStoreCta />
       <Suspense fallback={
         <div className="px-4 py-6 space-y-3">

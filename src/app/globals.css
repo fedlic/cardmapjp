@@ -65,36 +65,41 @@
   --color-pokered: #E3350D;
   --color-pokeyellow: #FFCB05;
   --color-ink: #101014;
+  /* Design A (TCGMAP-unified): navy base + coral accent */
+  --color-navy: #0D2138;
+  --color-coral: #FF6B57;
+  --color-coral-deep: #FF5A47;
 }
 
 :root {
-  --background: #FAFAF7;
-  --foreground: #101014;
+  /* Design A (TCGMAP-unified): light slate background, navy ink, coral accent */
+  --background: #F4F6FA;
+  --foreground: #0D2138;
   --card: #ffffff;
-  --card-foreground: #101014;
+  --card-foreground: #0D2138;
   --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #E3350D;
+  --popover-foreground: #0D2138;
+  --primary: #0D2138;
   --primary-foreground: #ffffff;
-  --secondary: #F4F4F0;
-  --secondary-foreground: #111111;
-  --muted: #F4F4F0;
-  --muted-foreground: #8B8B93;
-  --accent: #FFCB05;
-  --accent-foreground: #111111;
+  --secondary: #EAF0F7;
+  --secondary-foreground: #0D2138;
+  --muted: #EAF0F7;
+  --muted-foreground: #7A8798;
+  --accent: #FF6B57;
+  --accent-foreground: #ffffff;
   --destructive: #dc2626;
-  --border: #E6E6E0;
-  --input: #E6E6E0;
-  --ring: #E3350D;
+  --border: #E3E9F2;
+  --input: #E3E9F2;
+  --ring: #FF6B57;
   --radius: 1rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #111111;
-  --sidebar-primary: #E3350D;
+  --sidebar-foreground: #0D2138;
+  --sidebar-primary: #0D2138;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #f5f5f5;
-  --sidebar-accent-foreground: #111111;
+  --sidebar-accent-foreground: #0D2138;
   --sidebar-border: #e5e7eb;
-  --sidebar-ring: #E3350D;
+  --sidebar-ring: #FF6B57;
 }
 
 @layer base {
