@@ -1,10 +1,12 @@
 import { createPublicServerClient } from '../server';
+import { hasInquired } from '@/lib/inquiries';
 import type { Shop, ShopRow } from '@/types';
 
 function rowToShop(row: ShopRow): Shop {
   return {
     ...row,
     location: { lat: row.lat, lng: row.lng },
+    has_inquired: hasInquired(row.id),
   };
 }
 

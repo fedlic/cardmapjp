@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 import { createPublicServerClient } from '@/lib/supabase/server';
 import { ALL_REGION_SLUGS, getRegionConfig, getRegionIds } from '@/lib/regions';
-import { sortByWeightedRating } from '@/lib/rating';
+import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
+import { hasInquired } from '@/lib/inquiries';
 import AdBanner from '@/components/AdBanner';
 import ShopPhotoCard, { type PhotoCardShop } from '@/components/ShopPhotoCard';
 import type { ShopRow } from '@/types';
@@ -68,7 +69,12 @@ export default async function RegionPage({ params }: PageProps) {
     .in('region_id', getRegionIds(config))
     .eq('is_active', true);
 
-  const shops = sortByWeightedRating((data ?? []) as unknown as ShopRow[]);
+  const shops = sortByWeightedRating(
+    ((data ?? []) as unknown as ShopRow[]).map((s) => ({ ...s, has_inquired: hasInquired(s.id) })),
+  );
+  // Full listing below uses the default recommended order (GOLD first);
+  // the Top Rated row above keeps the pure weighted-rating order.
+  const recommendedShops = sortByRecommended(shops);
   const englishShops = shops.filter((s) => s.english_staff);
   const topRated = shops.filter((s) => s.google_rating && s.google_rating >= 4.5);
   const ratedShops = shops.filter((s) => s.google_rating != null);
@@ -216,7 +222,7 @@ export default async function RegionPage({ params }: PageProps) {
           <section>
             <Heading title={`All ${shops.length} Shops in ${config.name_en}`} label="SHOPS" />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {shops.map((shop) => (
+              {recommendedShops.map((shop) => (
                 <ShopPhotoCard key={shop.id} shop={shop as unknown as PhotoCardShop} />
               ))}
             </div>

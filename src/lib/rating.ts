@@ -68,3 +68,24 @@ export function sortByWeightedRating<T extends RatableShop>(
 
   return [...scored.map((s) => s.shop), ...unrated];
 }
+
+interface RecommendedShop extends RatableShop {
+  has_inquired?: boolean | null;
+}
+
+/**
+ * "Recommended" order (おすすめ順) — the default shop sort.
+ * Shops that contacted CardMapJP themselves (has_inquired, GOLD ribbon)
+ * come first; within each group the order is the Bayesian weighted
+ * rating, so the boost never buries the rating signal entirely.
+ */
+export function sortByRecommended<T extends RecommendedShop>(
+  shops: readonly T[],
+  m: number = BAYES_PRIOR_WEIGHT,
+): T[] {
+  const sorted = sortByWeightedRating(shops, m);
+  return [
+    ...sorted.filter((s) => s.has_inquired),
+    ...sorted.filter((s) => !s.has_inquired),
+  ];
+}
