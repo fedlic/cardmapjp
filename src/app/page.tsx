@@ -177,7 +177,7 @@ export default async function HomePage() {
       {/* Layout (2026-12-23): the top page starts WITHOUT the map — search,
           filters, areas, then the shop list (HappyCow's homepage has no map
           either; nationwide pins were too dense to read). The map opens
-          on-demand via 「地図で見る」 in ShopListClient. v4 adds HappyCow-style
+          on-demand via "View Map" in ShopListClient. v4 adds HappyCow-style
           discovery sections (Top Rated photo carousel, area photo cards)
           inside the list column, and a guides/columns section below the
           list. Promotional sections (Discord, partners, releases, app)

@@ -85,13 +85,10 @@ export function ReleaseScheduleSection() {
   if (upcoming.length === 0) return null;
 
   return (
-    <section aria-label="発売スケジュール" className="px-4 pt-6">
+    <section aria-label="New Releases" className="px-4 pt-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">発売スケジュール</h2>
-          <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8]">
-            NEW RELEASES
-          </span>
+          <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">New Releases</h2>
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           {upcoming.map((r) => (
@@ -114,7 +111,7 @@ export function ReleaseScheduleSection() {
                 rel="sponsored nofollow noopener"
                 className="mt-2.5 inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#FF5A47] hover:text-[#FF6B57]"
               >
-                Amazonで見る
+                View on Amazon
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
             </div>
@@ -145,8 +142,7 @@ export function PartnersSection() {
     <section aria-label="Partners" className="px-4 pt-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">海外パートナー</h2>
-          <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8]">PARTNERS</span>
+          <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">Partners</h2>
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {PARTNERS.map((p) => (
