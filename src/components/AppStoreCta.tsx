@@ -25,7 +25,7 @@ export default function AppStoreCta() {
   }
 
   return (
-    <section aria-label="アプリをダウンロード" className="px-4 pt-4">
+    <section aria-label="Download the app" className="px-4 pt-4">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[26px] bg-[#0D2138] p-[22px] text-white">
         <Smartphone
           className="pointer-events-none absolute -bottom-6 -right-4 size-32 text-white/[0.06]"
@@ -54,10 +54,10 @@ export default function AppStoreCta() {
             CARDMAPJP APP
           </span>
           <span className="mt-[7px] block text-xl font-black leading-snug">
-            CardMapJPアプリ
+            CardMapJP App
           </span>
           <span className="mt-1.5 block text-[12.5px] leading-relaxed text-white/65">
-            地図とショップ情報をスマホでチェック
+            The full shop map and store info, right on your phone
           </span>
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
             <a
@@ -79,7 +79,7 @@ export default function AppStoreCta() {
           </div>
           <span className="mt-2.5 flex items-center gap-1 text-[11px] font-medium text-white/55">
             <ShieldAlert className="size-3 shrink-0" aria-hidden="true" />
-            Android版は{appDownloadLinks.android.note}（直接ダウンロード）
+            Android is a direct APK download (not on Google Play)
           </span>
         </div>
       </div>

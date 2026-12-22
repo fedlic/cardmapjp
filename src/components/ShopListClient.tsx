@@ -17,15 +17,15 @@ import { isShopOpenNow, shopMatchesSearch } from '@/lib/shop-list';
 import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
 import type { Shop } from '@/types';
 
-/** List sort orders. 'recommended' (おすすめ順) is the default: GOLD shops
+/** List sort orders. 'recommended' is the default: GOLD shops
  * (has_inquired) first, then weighted rating. */
 type SortMode = 'recommended' | 'rating' | 'reviews' | 'distance';
 
 const SORT_OPTIONS: { value: SortMode; label: string }[] = [
-  { value: 'recommended', label: 'おすすめ順' },
-  { value: 'rating', label: '評価順' },
-  { value: 'reviews', label: 'レビュー数順' },
-  { value: 'distance', label: '距離順' },
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'rating', label: 'Top Rated' },
+  { value: 'reviews', label: 'Most Reviewed' },
+  { value: 'distance', label: 'Nearest' },
 ];
 
 const GoogleMapView = dynamic(() => import('@/components/GoogleMapView'), {
@@ -48,11 +48,11 @@ function boundsEqual(a: MapBounds, b: MapBounds): boolean {
 
 // Pin legend — must match pinCategoryForShop / PIN_STYLE in GoogleMapView.
 const PIN_LEGEND = [
-  { color: '#FF6B57', label: '★ 高評価' },
+  { color: '#FF6B57', label: '★ Top Rated' },
   { color: '#0D2138', label: 'PSA' },
   { color: '#0D2138', label: 'BOX' },
-  { color: '#15917B', label: 'EN 英語対応' },
-  { color: '#7A8798', label: 'その他' },
+  { color: '#15917B', label: 'EN Staff' },
+  { color: '#7A8798', label: 'Other' },
 ] as const;
 
 interface ShopListClientProps {
@@ -69,11 +69,14 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
   const searchParams = useSearchParams();
   // The top page starts WITHOUT the map (2026-12-23 decision): nationwide
   // pins are too dense to read, and most visitors arrive with an area in
-  // mind. The map opens only via the 「地図で見る」 button — or directly when
+  // mind. The map opens only via the "View Map" button — or directly when
   // arriving with ?region=, which is how the "View on Map" / "Open
   // Interactive Map" links on /regions and /regions/[slug] deep-link here;
-  // an area-scoped map is the useful kind.
-  const [showMap, setShowMap] = useState(() => searchParams.get('region') !== null);
+  // an area-scoped map is the useful kind. ?map=1 (the bottom tab bar's
+  // Map tab) opens the nationwide map directly.
+  const [showMap, setShowMap] = useState(
+    () => searchParams.get('region') !== null || searchParams.get('map') === '1',
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const { position: userLocation, status: geoStatus, requestLocation, clearLocation } = useGeolocation();
   const nearMeActive = userLocation !== null;
@@ -94,7 +97,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
   const handleSortChange = useCallback(
     (mode: SortMode) => {
       setSortMode(mode);
-      // Picking 距離順 without a location asks for one; until it arrives
+      // Picking Nearest without a location asks for one; until it arrives
       // the list falls back to the recommended order.
       if (mode === 'distance' && !userLocation) requestLocation();
     },
@@ -173,7 +176,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
 
   // HappyCow-style area search (v2): moving the map does NOT change the list.
   // The viewport is staged in `pendingBounds`; the list only re-filters when
-  // the user taps 「このエリアで再検索」, which promotes it to `appliedBounds`.
+  // the user taps "Search this area", which promotes it to `appliedBounds`.
   const [pendingBounds, setPendingBounds] = useState<MapBounds | null>(null);
   const [appliedBounds, setAppliedBounds] = useState<MapBounds | null>(null);
   const [areaMoved, setAreaMoved] = useState(false);
@@ -242,7 +245,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
     } else if (sortMode === 'distance' && userLocation) {
       items.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
     } else {
-      // 'recommended' — also the fallback for 距離順 before a location
+      // 'recommended' — also the fallback for Nearest before a location
       // fix arrives. GOLD (inquired) shops first, then weighted rating.
       const rank = rankBy(sortByRecommended(items.map((i) => i.shop)));
       items.sort((a, b) => rank(a.shop.id) - rank(b.shop.id));
@@ -275,7 +278,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
       .map((r) => ({
         slug: r.slug,
         regionId: r.region_id,
-        label: r.name_jp,
+        label: r.name_en,
         count: getRegionIds(r).reduce((sum, id) => sum + (counts.get(id) ?? 0), 0),
       }))
       .filter((r) => r.count > 0)
@@ -325,7 +328,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
             ) : (
               <MapPin className="size-4 text-[#FF6B57]" strokeWidth={3} />
             )}
-            {showMap ? '地図を閉じる' : '地図で見る'}
+            {showMap ? 'Close Map' : 'View Map'}
           </button>
         </div>
 
@@ -353,11 +356,11 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
                   className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0D2138] px-4 py-2.5 text-[13px] font-extrabold text-white shadow-[0_8px_24px_rgba(13,33,56,0.35)] transition-colors hover:bg-[#16324F]"
                 >
                   <Search className="size-4 text-[#FF6B57]" strokeWidth={3} />
-                  このエリアで再検索
+                  Search this area
                 </button>
               )}
               <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-[12px] bg-[#0D2138]/90 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">
-                全国 <span className="text-[#FF6B57]">{shops.length}</span> 店舗を掲載中
+                <span className="text-[#FF6B57]">{shops.length}</span> shops across Japan
               </div>
             </div>
             {/* Pin legend */}
@@ -388,9 +391,9 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
         ) : topAreaChips.length > 0 && (
           <section className={`mt-5 lg:col-start-1 ${topRatedSlot ? 'lg:row-start-3' : 'lg:row-start-2'} lg:mt-4`}>
             <div className="mb-2.5 flex items-baseline justify-between px-4 lg:px-0">
-              <h2 className="text-[15px] font-black tracking-tight text-[#0D2138]">エリアから探す</h2>
+              <h2 className="text-[15px] font-black tracking-tight text-[#0D2138]">Explore by Area</h2>
               <Link href="/regions" className="text-xs font-extrabold text-[#FF5A47] hover:text-[#FF6B57]">
-                全エリアを見る
+                View all areas
               </Link>
             </div>
             <div className="flex gap-2 overflow-x-auto px-4 scrollbar-hide lg:flex-wrap lg:px-0">
@@ -415,7 +418,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
                 href="/regions"
                 className="shrink-0 rounded-full bg-[#0D2138] px-3.5 py-1.5 text-[12.5px] font-extrabold text-white transition-colors hover:bg-[#16324F]"
               >
-                全エリアを見る
+                View all areas
               </Link>
             </div>
           </section>
@@ -427,32 +430,21 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
             <div className="flex items-baseline gap-2 min-w-0">
               <h2 className="text-[19px] font-black tracking-tight text-[#0D2138] shrink-0">
                 {boundsActive
-                  ? 'このエリアのお店'
+                  ? 'Shops in this Area'
                   : sortMode === 'distance' && userLocation
-                    ? '近くのお店'
+                    ? 'Nearby Shops'
                     : sortMode === 'rating'
-                      ? '評価の高いお店'
+                      ? 'Top Rated Shops'
                       : sortMode === 'reviews'
-                        ? 'レビューの多いお店'
-                        : 'おすすめのお店'}
+                        ? 'Most Reviewed Shops'
+                        : 'Recommended Shops'}
               </h2>
-              <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8] truncate">
-                {boundsActive
-                  ? 'IN THIS AREA'
-                  : sortMode === 'distance' && userLocation
-                    ? 'NEARBY'
-                    : sortMode === 'rating'
-                      ? 'TOP RATED'
-                      : sortMode === 'reviews'
-                        ? 'MOST REVIEWED'
-                        : 'RECOMMENDED'}
-              </span>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <label className="flex items-center gap-1.5 text-xs font-bold text-[#5A6B80]">
-                <span className="hidden sm:inline">並び替え</span>
+                <span className="hidden sm:inline">Sort</span>
                 <select
-                  aria-label="並び替え"
+                  aria-label="Sort by"
                   value={sortMode}
                   onChange={(e) => handleSortChange(e.target.value as SortMode)}
                   className="rounded-full border-[1.5px] border-[#E3E9F2] bg-white px-2.5 py-1 text-xs font-bold text-[#0D2138] transition-colors hover:border-[#0D2138]/30"
@@ -466,7 +458,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
               </label>
               <span className="text-xs font-semibold text-[#8B8B93]">
                 {boundsActive
-                  ? `このエリアに ${inView.length} 店`
+                  ? `${inView.length} shops in this area`
                   : `${filtered.length} shops${userLocation ? ' nearby' : ''}`}
               </span>
               {boundsActive && (
@@ -475,7 +467,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
                   className="flex items-center gap-1 text-xs font-bold text-[#5A6B80] hover:text-[#0D2138]"
                 >
                   <X className="size-3.5" />
-                  エリア指定を解除
+                  Clear area
                 </button>
               )}
               <button
@@ -483,7 +475,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
                 className="flex items-center gap-1 text-xs font-bold text-[#FF5A47]"
               >
                 <MapPin className="size-3.5" />
-                {showMap ? '地図を閉じる' : '地図で見る'}
+                {showMap ? 'Close Map' : 'View Map'}
               </button>
             </div>
           </div>
@@ -495,7 +487,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
               </p>
             ) : sorted.length === 0 ? (
               <p className="text-sm text-[#8B8B93] text-center py-12">
-                No shops in this map area. Move the map and tap 「このエリアで再検索」, or clear the area filter.
+                No shops in this map area. Move the map and tap &quot;Search this area&quot;, or clear the area filter.
               </p>
             ) : (
             <>

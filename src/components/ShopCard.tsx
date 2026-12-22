@@ -20,9 +20,11 @@ function formatWalkTime(km: number): string {
   return `${minutes} min walk`;
 }
 
-// Region name lookup (static config) for the meta line.
+// Region name lookup (static config) for the meta line. English names —
+// the site is English-first (2026-12-23 decision); region configs all
+// carry a name_en.
 export const REGION_NAME_BY_ID: Record<string, string> = Object.fromEntries(
-  Object.values(REGION_CONFIGS).flatMap((r) => getRegionIds(r).map((id) => [id, r.name_jp] as const)),
+  Object.values(REGION_CONFIGS).flatMap((r) => getRegionIds(r).map((id) => [id, r.name_en] as const)),
 );
 
 // Decorative thumbnail gradients, picked deterministically from the shop id.
