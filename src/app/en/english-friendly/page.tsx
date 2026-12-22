@@ -4,6 +4,7 @@ import { ArrowRight, MapPin } from 'lucide-react';
 import { createPublicServerClient } from '@/lib/supabase/server';
 import { REGION_CONFIGS, getRegionIds } from '@/lib/regions';
 import { sortByWeightedRating } from '@/lib/rating';
+import { hasInquired } from '@/lib/inquiries';
 import ShopPhotoCard, { type PhotoCardShop } from '@/components/ShopPhotoCard';
 
 export const revalidate = 3600;
@@ -47,8 +48,13 @@ export default async function EnglishFriendlyPage() {
     .eq('is_active', true)
     .eq('english_staff', true);
 
+  // Ranking stays pure weighted rating (that is this page's stated basis);
+  // has_inquired is attached only so GOLD shops show their ribbon.
   const shops = sortByWeightedRating(
-    (data ?? []) as unknown as EnglishShopRow[],
+    ((data ?? []) as unknown as EnglishShopRow[]).map((s) => ({
+      ...s,
+      has_inquired: hasInquired(s.id),
+    })),
   );
   const top5 = shops.filter((s) => s.google_rating != null).slice(0, 5);
 

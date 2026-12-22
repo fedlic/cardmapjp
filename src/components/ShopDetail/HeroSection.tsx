@@ -36,6 +36,12 @@ export default function HeroSection({ shop }: HeroSectionProps) {
           <h1 className="text-[26px] font-black leading-tight tracking-[-0.02em] text-[#101014]">{shop.name_en}</h1>
           <p className="mt-1 text-[13px] font-semibold text-[#8B8B93]">{shop.name_jp}</p>
 
+          {shop.has_inquired && (
+            <span className="mt-2.5 inline-block rounded-full bg-gradient-to-r from-[#A87F14] via-[#E9C767] to-[#C39A2B] px-3 py-1 text-[11px] font-black tracking-[0.08em] text-[#33270A]">
+              GOLD
+            </span>
+          )}
+
           {shop.google_rating && (
             <div className="mt-3 flex items-center gap-2">
               <span className="rounded-full bg-[#FFF3D1] px-3 py-1 text-[14px] font-extrabold text-[#8A6100]">

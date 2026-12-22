@@ -2,6 +2,7 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicServerClient } from '@/lib/supabase/server';
+import { hasInquired } from '@/lib/inquiries';
 import ShopDetailContent from '@/components/ShopDetail/ShopDetailContent';
 import type { Shop, ShopRow, ShopInventory, Review, GoogleReview, OpenHours } from '@/types';
 
@@ -120,7 +121,11 @@ export default async function ShopDetailPage({ params }: PageProps) {
     );
   }
 
-  const shop: Shop = { ...row, location: { lat: row.lat, lng: row.lng } };
+  const shop: Shop = {
+    ...row,
+    location: { lat: row.lat, lng: row.lng },
+    has_inquired: hasInquired(row.id),
+  };
   const inventory = (inventoryResult.data as ShopInventory[]) || [];
   const reviews = (reviewsResult.data as Review[]) || [];
   const googleReviews = (googleReviewsResult.data?.reviews as GoogleReview[]) || [];

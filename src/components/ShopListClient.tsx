@@ -14,7 +14,19 @@ import { haversineKm } from '@/lib/geo';
 import { REGION_CENTERS, REGION_CONFIGS, getRegionIds } from '@/lib/regions';
 import type { MapBounds } from '@/components/GoogleMapView';
 import { isShopOpenNow, shopMatchesSearch } from '@/lib/shop-list';
+import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
 import type { Shop } from '@/types';
+
+/** List sort orders. 'recommended' (おすすめ順) is the default: GOLD shops
+ * (has_inquired) first, then weighted rating. */
+type SortMode = 'recommended' | 'rating' | 'reviews' | 'distance';
+
+const SORT_OPTIONS: { value: SortMode; label: string }[] = [
+  { value: 'recommended', label: 'おすすめ順' },
+  { value: 'rating', label: '評価順' },
+  { value: 'reviews', label: 'レビュー数順' },
+  { value: 'distance', label: '距離順' },
+];
 
 const GoogleMapView = dynamic(() => import('@/components/GoogleMapView'), {
   ssr: false,
@@ -63,14 +75,29 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot }: ShopLi
   const [searchQuery, setSearchQuery] = useState('');
   const { position: userLocation, status: geoStatus, requestLocation, clearLocation } = useGeolocation();
   const nearMeActive = userLocation !== null;
+  const [sortMode, setSortMode] = useState<SortMode>('recommended');
 
   const handleNearMeToggle = useCallback(() => {
     if (nearMeActive) {
       clearLocation();
+      // Distance order is meaningless without a location.
+      setSortMode((m) => (m === 'distance' ? 'recommended' : m));
     } else {
       requestLocation();
+      // Near-me has always implied nearest-first; keep that behaviour.
+      setSortMode('distance');
     }
   }, [nearMeActive, clearLocation, requestLocation]);
+
+  const handleSortChange = useCallback(
+    (mode: SortMode) => {
+      setSortMode(mode);
+      // Picking 距離順 without a location asks for one; until it arrives
+      // the list falls back to the recommended order.
+      if (mode === 'distance' && !userLocation) requestLocation();
+    },
+    [userLocation, requestLocation],
+  );
 
   const regionParam = searchParams.get('region');
   // ?region= arrives as a slug (from /regions "View on Map" links), but shops
@@ -195,13 +222,34 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot }: ShopLi
 
   const sorted = useMemo(() => {
     const items = [...inView];
-    if (userLocation) {
+    // Rank maps reuse the shared ordering helpers on the filtered subset,
+    // so filtering/searching never changes the relative order of a mode.
+    const rankBy = (ordered: Shop[]) => {
+      const map = new Map(ordered.map((s, i) => [s.id, i] as const));
+      return (id: string) => map.get(id) ?? Number.MAX_SAFE_INTEGER;
+    };
+    if (sortMode === 'rating') {
+      const rank = rankBy(sortByWeightedRating(items.map((i) => i.shop)));
+      items.sort((a, b) => rank(a.shop.id) - rank(b.shop.id));
+    } else if (sortMode === 'reviews') {
+      items.sort(
+        (a, b) =>
+          (b.shop.google_review_count ?? 0) - (a.shop.google_review_count ?? 0) ||
+          (b.shop.google_rating ?? 0) - (a.shop.google_rating ?? 0),
+      );
+    } else if (sortMode === 'distance' && userLocation) {
       items.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+    } else {
+      // 'recommended' — also the fallback for 距離順 before a location
+      // fix arrives. GOLD (inquired) shops first, then weighted rating.
+      const rank = rankBy(sortByRecommended(items.map((i) => i.shop)));
+      items.sort((a, b) => rank(a.shop.id) - rank(b.shop.id));
     }
-    // Push closed shops to bottom
+    // Push closed shops to bottom (stable: keeps the mode's order within
+    // the open and closed groups).
     items.sort((a, b) => Number(a.shop.is_closed || false) - Number(b.shop.is_closed || false));
     return items;
-  }, [inView, userLocation]);
+  }, [inView, userLocation, sortMode]);
 
   const { visibleItems, sentinelRef, hasMore } = useInfiniteScroll({
     items: sorted,
@@ -373,13 +421,44 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot }: ShopLi
           <div className="px-4 mb-3 flex items-baseline justify-between gap-3 lg:px-0">
             <div className="flex items-baseline gap-2 min-w-0">
               <h2 className="text-[19px] font-black tracking-tight text-[#0D2138] shrink-0">
-                {userLocation ? '近くのお店' : boundsActive ? 'このエリアのお店' : '評価の高いお店'}
+                {boundsActive
+                  ? 'このエリアのお店'
+                  : sortMode === 'distance' && userLocation
+                    ? '近くのお店'
+                    : sortMode === 'rating'
+                      ? '評価の高いお店'
+                      : sortMode === 'reviews'
+                        ? 'レビューの多いお店'
+                        : 'おすすめのお店'}
               </h2>
               <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8] truncate">
-                {userLocation ? 'NEARBY' : boundsActive ? 'IN THIS AREA' : 'TOP RATED'}
+                {boundsActive
+                  ? 'IN THIS AREA'
+                  : sortMode === 'distance' && userLocation
+                    ? 'NEARBY'
+                    : sortMode === 'rating'
+                      ? 'TOP RATED'
+                      : sortMode === 'reviews'
+                        ? 'MOST REVIEWED'
+                        : 'RECOMMENDED'}
               </span>
             </div>
             <div className="flex items-center gap-3 shrink-0">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-[#5A6B80]">
+                <span className="hidden sm:inline">並び替え</span>
+                <select
+                  aria-label="並び替え"
+                  value={sortMode}
+                  onChange={(e) => handleSortChange(e.target.value as SortMode)}
+                  className="rounded-full border-[1.5px] border-[#E3E9F2] bg-white px-2.5 py-1 text-xs font-bold text-[#0D2138] transition-colors hover:border-[#0D2138]/30"
+                >
+                  {SORT_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <span className="text-xs font-semibold text-[#8B8B93]">
                 {boundsActive
                   ? `このエリアに ${inView.length} 店`
