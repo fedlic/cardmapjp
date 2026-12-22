@@ -83,15 +83,15 @@ export default async function HomePage() {
     .eq('is_active', true)
     .order('name_en');
 
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-[calc(100vh-48px)]">
-        <div className="text-center">
-          <p className="text-lg font-semibold text-red-600">Error</p>
-          <p className="text-sm text-gray-500">Failed to load shops</p>
-        </div>
-      </div>
-    );
+  if (error || !data) {
+    // Do NOT return an error UI here: with ISR (revalidate=300) a returned
+    // page is cached as a successful render, so a transient Supabase failure
+    // would replace the good homepage with a cached "Failed to load shops"
+    // page until the next revalidation (observed 2026-12-22). Throwing
+    // instead makes Next/Vercel keep serving the last good cached page
+    // (stale-while-revalidate) and retry regeneration later.
+    console.error('Failed to load shops:', error);
+    throw error ?? new Error('Failed to load shops');
   }
 
   // Order by Bayesian-weighted rating so a 5.0 with 2 reviews doesn't outrank a 4.6 with 300.
