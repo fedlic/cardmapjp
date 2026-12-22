@@ -89,6 +89,79 @@ export function DiscordBanner() {
   );
 }
 
+// Release schedule data mirrored from TCGMAP (tcgmap.fedlic.tokyo), which
+// publishes the same products with the same Amazon search links. Product
+// names, dates and prices are TCGMAP's published data — do not invent dp
+// URLs; unreleased products link to an Amazon search with the affiliate tag.
+const RELEASES = [
+  {
+    brand: 'ONE PIECE',
+    name: 'EAST BLUE [EB-06]',
+    release: 'Sat, Jan 30, 2027',
+    price: '¥240 (tax incl.)',
+    amazon:
+      'https://www.amazon.co.jp/s?k=%E3%83%AF%E3%83%B3%E3%83%94%E3%83%BC%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%89%20EB-06&tag=fedlic-22',
+  },
+  {
+    brand: 'Pokémon',
+    name: 'Expansion Pack “Hadou Seeker”',
+    release: 'Fri, Nov 27, 2026',
+    price: '¥200 (tax incl.)',
+    amazon:
+      'https://www.amazon.co.jp/s?k=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E6%B3%A2%E5%8B%95%E3%81%AE%E6%8E%A2%E6%B1%82%E8%80%85&tag=fedlic-22',
+  },
+  {
+    brand: 'ONE PIECE',
+    name: 'Divine Domination [OP-18]',
+    release: 'Sat, Nov 21, 2026',
+    price: '¥240 (tax incl.)',
+    amazon:
+      'https://www.amazon.co.jp/s?k=%E3%83%AF%E3%83%B3%E3%83%94%E3%83%BC%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%89%20OP-18&tag=fedlic-22',
+  },
+] as const;
+
+export function ReleaseScheduleSection() {
+  return (
+    <section aria-label="発売スケジュール" className="px-4 pt-6">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="text-[19px] font-black tracking-tight text-[#0D2138]">発売スケジュール</h2>
+          <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9AA7B8]">
+            NEW RELEASES
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {RELEASES.map((r) => (
+            <div
+              key={r.name}
+              className="rounded-3xl border border-[#E3E9F2] bg-white p-4 shadow-[0_4px_16px_rgba(13,33,56,0.05)]"
+            >
+              <span className="inline-block rounded-full bg-[#0D2138] px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
+                {r.brand}
+              </span>
+              <h3 className="mt-2 text-[15px] font-extrabold leading-snug text-[#0D2138]">
+                {r.name}
+              </h3>
+              <p className="mt-1 text-[12px] font-semibold text-[#7A8798]">
+                Release: {r.release} ・ {r.price}
+              </p>
+              <a
+                href={r.amazon}
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                className="mt-2.5 inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#FF5A47] hover:text-[#FF6B57]"
+              >
+                Amazonで見る
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const PARTNERS = [
   {
     name: 'GenieTCG',
