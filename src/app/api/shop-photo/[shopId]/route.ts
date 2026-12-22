@@ -10,8 +10,11 @@ import { createPublicServerClient } from '@/lib/supabase/server';
 // Any failure (no key, no place id, no photos, upstream error) is a 404 so
 // the card falls back to its placeholder artwork.
 
+// Shop ids are UUID-shaped but not always RFC-variant-strict (the catalogue
+// uses synthetic ids like d1000000-0000-0000-0000-...), so accept any hex
+// grouping rather than enforcing version/variant digits.
 const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const MISS_HEADERS = {
   'Cache-Control': 'public, max-age=3600, s-maxage=86400',
