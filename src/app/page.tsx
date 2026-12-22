@@ -2,7 +2,12 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { createPublicServerClient } from '@/lib/supabase/server';
 import AppStoreCta from '@/components/AppStoreCta';
-import { DiscordBanner, HomeHero, PartnersSection } from '@/components/HomeTopSections';
+import {
+  DiscordBanner,
+  HomeHero,
+  PartnersSection,
+  ReleaseScheduleSection,
+} from '@/components/HomeTopSections';
 import ShopListClient from '@/components/ShopListClient';
 import { sortByWeightedRating } from '@/lib/rating';
 import type { Shop, ShopRow } from '@/types';
@@ -110,6 +115,7 @@ export default async function HomePage() {
       <HomeHero counts={heroCounts} />
       <DiscordBanner />
       <PartnersSection />
+      <ReleaseScheduleSection />
       <AppStoreCta />
       <Suspense fallback={
         <div className="px-4 py-6 space-y-3">
