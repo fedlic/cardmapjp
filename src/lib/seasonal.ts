@@ -1,6 +1,6 @@
 /**
- * Seasonal banner slot (2026-12-23): one banner frame sits directly above
- * the search box on the top page, HappyCow-style. Banners are defined here
+ * Seasonal banner slot (2026-12-23): one banner frame sits directly under
+ * the search block on the top page, HappyCow-style. Banners are defined here
  * as data — id, JST display window (inclusive both ends), copy, link and
  * theme — and the slot renders NOTHING outside the window, so a banner
  * disappears on its own when the season ends.
