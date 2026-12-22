@@ -50,7 +50,7 @@ export default function SeasonalBanner() {
   );
 
   const className =
-    'mb-3 flex items-center gap-3 rounded-[18px] border px-4 py-3 shadow-[0_8px_20px_rgba(13,33,56,0.18)]';
+    'mt-3 flex items-center gap-3 rounded-[18px] border px-4 py-3 shadow-[0_8px_20px_rgba(13,33,56,0.18)]';
   const style = {
     background: banner.theme.background,
     borderColor: banner.theme.border,
