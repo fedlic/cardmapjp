@@ -45,9 +45,13 @@ const PIN_LEGEND = [
 
 interface ShopListClientProps {
   shops: Shop[];
+  /** Server-rendered Top Rated photo carousel, shown under the toolbar. */
+  topRatedSlot?: React.ReactNode;
+  /** Server-rendered area photo cards; replaces the area chip row when given. */
+  areaSlot?: React.ReactNode;
 }
 
-export default function ShopListClient({ shops }: ShopListClientProps) {
+export default function ShopListClient({ shops, topRatedSlot, areaSlot }: ShopListClientProps) {
   const searchParams = useSearchParams();
   // The top page starts WITHOUT the map (2026-12-23 decision): nationwide
   // pins are too dense to read, and most visitors arrive with an area in
@@ -108,6 +112,9 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
     }
     if (activeFilters.has('box')) {
       list = list.filter((s) => s.sells_booster_box);
+    }
+    if (activeFilters.has('vintage')) {
+      list = list.filter((s) => s.sells_vintage);
     }
     if (activeFilters.has('beginner')) {
       list = list.filter((s) => s.beginner_friendly);
@@ -272,7 +279,7 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
         {/* Map (on-demand). Mobile: directly under the toolbar.
             Desktop: right column, sticky while the list scrolls past it. */}
         {showMap && (
-          <div className="mt-3 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:sticky lg:top-4 lg:mt-4">
+          <div className={`mt-3 lg:col-start-2 lg:row-start-1 ${topRatedSlot || areaSlot ? 'lg:row-span-4' : 'lg:row-span-3'} lg:sticky lg:top-4 lg:mt-4`}>
             <div className="home-map relative h-[46dvh] min-h-[300px] overflow-hidden bg-[#E7EDF2] lg:h-[calc(100dvh-2rem)] lg:rounded-[28px] lg:shadow-[0_12px_32px_rgba(13,33,56,0.14)]">
               {/* isolate keeps Leaflet's pane z-indexes below the overlays */}
               <div className="absolute inset-0 isolate z-0">
@@ -316,9 +323,17 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
           </div>
         )}
 
-        {/* Areas: major areas only — the full list lives on /regions. */}
-        {topAreaChips.length > 0 && (
-          <section className="mt-5 lg:col-start-1 lg:row-start-2 lg:mt-4">
+        {/* Top Rated photo carousel (server-rendered slot) */}
+        {topRatedSlot && (
+          <div className="lg:col-start-1 lg:row-start-2">{topRatedSlot}</div>
+        )}
+
+        {/* Areas: photo cards when the server slot is provided, otherwise
+            the major-area chips — the full list lives on /regions. */}
+        {areaSlot ? (
+          <div className="lg:col-start-1 lg:row-start-3">{areaSlot}</div>
+        ) : topAreaChips.length > 0 && (
+          <section className={`mt-5 lg:col-start-1 ${topRatedSlot ? 'lg:row-start-3' : 'lg:row-start-2'} lg:mt-4`}>
             <div className="mb-2.5 flex items-baseline justify-between px-4 lg:px-0">
               <h2 className="text-[15px] font-black tracking-tight text-[#0D2138]">エリアから探す</h2>
               <Link href="/regions" className="text-xs font-extrabold text-[#FF5A47] hover:text-[#FF6B57]">
@@ -354,7 +369,7 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
         )}
 
         {/* Shop list */}
-        <section className="mt-6 lg:col-start-1 lg:row-start-3 lg:mt-5">
+        <section className={`mt-6 lg:col-start-1 ${topRatedSlot || areaSlot ? 'lg:row-start-4' : 'lg:row-start-3'} lg:mt-5`}>
           <div className="px-4 mb-3 flex items-baseline justify-between gap-3 lg:px-0">
             <div className="flex items-baseline gap-2 min-w-0">
               <h2 className="text-[19px] font-black tracking-tight text-[#0D2138] shrink-0">

@@ -7,8 +7,18 @@ import {
   PartnersSection,
   ReleaseScheduleSection,
 } from '@/components/HomeTopSections';
+import {
+  AreaPhotoCards,
+  EnglishFriendlySection,
+  GuidesSection,
+  TopRatedCarousel,
+  VintageSection,
+  type AreaSummary,
+  type BlogCardPost,
+} from '@/components/HomeDiscovery';
 import ShopListClient from '@/components/ShopListClient';
 import { sortByWeightedRating } from '@/lib/rating';
+import { REGION_CONFIGS, getRegionIds } from '@/lib/regions';
 import type { Shop, ShopRow } from '@/types';
 
 export const revalidate = 300;
@@ -64,11 +74,12 @@ export async function generateMetadata(): Promise<Metadata> {
 const SHOP_LIST_COLUMNS = [
   'id', 'name_jp', 'name_en', 'region_id',
   'address_en', 'lat', 'lng',
+  'google_place_id',
   'english_staff', 'beginner_friendly',
   'sells_singles', 'sells_booster_box', 'sells_psa_graded',
   'sells_oripa', 'sells_english_cards', 'sells_vintage',
   'google_rating', 'google_review_count',
-  'open_hours',
+  'open_hours', 'ai_summary',
   'is_active',
 ].join(',');
 
@@ -77,6 +88,22 @@ function rowToShop(row: ShopRow): Shop {
     ...row,
     location: { lat: row.lat, lng: row.lng },
   };
+}
+
+/** Latest blog columns for the guides section. Returns [] on any failure. */
+async function getBlogPosts(): Promise<BlogCardPost[]> {
+  try {
+    const supabase = createPublicServerClient();
+    const { data, error } = await supabase
+      .from('blog_posts')
+      .select('slug,title,description,tags,published_at')
+      .order('published_at', { ascending: false })
+      .limit(6);
+    if (error || !data) return [];
+    return data as BlogCardPost[];
+  } catch {
+    return [];
+  }
 }
 
 export default async function HomePage() {
@@ -102,13 +129,52 @@ export default async function HomePage() {
   // Order by Bayesian-weighted rating so a 5.0 with 2 reviews doesn't outrank a 4.6 with 300.
   const shops = sortByWeightedRating((data as unknown as ShopRow[]).map(rowToShop));
 
+  // HappyCow-style discovery sections (v4). Top Rated = the head of the
+  // weighted-rating order; area cards use each area's top shop photo as
+  // the representative image. Both derive from the rows already fetched.
+  const topRated = shops.filter((s) => s.google_rating != null).slice(0, 12);
+  const areaSummaries: AreaSummary[] = Object.values(REGION_CONFIGS)
+    .map((cfg) => {
+      const ids = new Set(getRegionIds(cfg));
+      const inArea = shops.filter((s) => ids.has(s.region_id));
+      const rep = inArea.find((s) => s.google_place_id) ?? inArea[0] ?? null;
+      return {
+        slug: cfg.slug,
+        name_en: cfg.name_en,
+        name_jp: cfg.name_jp,
+        count: inArea.length,
+        repShop: rep ? { id: rep.id, google_place_id: rep.google_place_id } : null,
+      };
+    })
+    .filter((a) => a.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8);
+
+  // English-friendly feature: shops that report English-speaking staff,
+  // TOP 5 by the same weighted-rating order. The flag + Google ratings are
+  // the basis — the section copy says exactly that.
+  const englishShops = shops.filter((s) => s.english_staff);
+  const englishTop5 = englishShops.filter((s) => s.google_rating != null).slice(0, 5);
+
+  // Vintage & Promo feature: shops flagged sells_vintage, weighted order.
+  const vintageShops = shops.filter((s) => s.sells_vintage);
+  const vintageTop = vintageShops.filter((s) => s.google_rating != null).slice(0, 8);
+
+  // Blog columns for the guides section. Non-critical: any failure just
+  // hides the section (unlike the shop query above, which must throw so a
+  // transient outage never gets cached as the homepage).
+  const blogPosts = await getBlogPosts();
+
   return (
     <>
       {/* Layout (2026-12-23): the top page starts WITHOUT the map — search,
           filters, areas, then the shop list (HappyCow's homepage has no map
           either; nationwide pins were too dense to read). The map opens
-          on-demand via 「地図で見る」 in ShopListClient. Promotional sections
-          (Discord, partners, releases, app) live below the shop list. */}
+          on-demand via 「地図で見る」 in ShopListClient. v4 adds HappyCow-style
+          discovery sections (Top Rated photo carousel, area photo cards)
+          inside the list column, and a guides/columns section below the
+          list. Promotional sections (Discord, partners, releases, app)
+          stay below everything. */}
       <Suspense fallback={
         <div className="px-4 py-6 space-y-3">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -116,8 +182,15 @@ export default async function HomePage() {
           ))}
         </div>
       }>
-        <ShopListClient shops={shops} />
+        <ShopListClient
+          shops={shops}
+          topRatedSlot={<TopRatedCarousel shops={topRated} />}
+          areaSlot={<AreaPhotoCards areas={areaSummaries} />}
+        />
       </Suspense>
+      <EnglishFriendlySection shops={englishTop5} totalCount={englishShops.length} />
+      <VintageSection shops={vintageTop} totalCount={vintageShops.length} />
+      <GuidesSection posts={blogPosts} />
       <DiscordBanner />
       <PartnersSection />
       <ReleaseScheduleSection />
