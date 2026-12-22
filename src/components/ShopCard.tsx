@@ -25,9 +25,9 @@ const REGION_NAME_BY_ID: Record<string, string> = Object.fromEntries(
 
 // Decorative thumbnail gradients, picked deterministically from the shop id.
 const THUMB_GRADIENTS = [
-  'from-[#E3350D] to-[#FF7A3D]',
-  'from-[#101014] to-[#3D3D48]',
-  'from-[#FFB800] to-[#FF7847]',
+  'from-[#FF6B57] to-[#FF8A5C]',
+  'from-[#0D2138] to-[#2C4A73]',
+  'from-[#123A5F] to-[#FF6B57]',
 ];
 
 function thumbGradient(id: string): string {
@@ -36,7 +36,7 @@ function thumbGradient(id: string): string {
   return THUMB_GRADIENTS[h % THUMB_GRADIENTS.length];
 }
 
-function Tag({ children, className = 'bg-[#F4F4F0] text-[#55555E]' }: { children: React.ReactNode; className?: string }) {
+function Tag({ children, className = 'bg-[#EAF0F7] text-[#5A6B80]' }: { children: React.ReactNode; className?: string }) {
   return (
     <span className={`inline-block text-[10.5px] font-bold rounded-[7px] px-2 py-1 ${className}`}>
       {children}
@@ -52,10 +52,10 @@ export default function ShopCard({ shop, isOpen, distance }: ShopCardProps) {
   return (
     <Link href={`/shops/${shop.id}`} className="block">
       <div
-        className={`flex gap-3.5 rounded-3xl border border-[#EEEEE8] p-3.5 transition-shadow ${
+        className={`flex gap-3.5 rounded-3xl border border-[#E3E9F2] p-3.5 transition-shadow ${
           closed
             ? 'bg-gray-50 opacity-60'
-            : 'bg-white shadow-[0_4px_16px_rgba(16,16,20,0.05)] hover:shadow-[0_8px_24px_rgba(16,16,20,0.09)]'
+            : 'bg-white shadow-[0_4px_16px_rgba(13,33,56,0.05)] hover:shadow-[0_8px_24px_rgba(13,33,56,0.10)]'
         }`}
       >
         {/* Thumbnail (initial of the shop name) */}
@@ -72,7 +72,7 @@ export default function ShopCard({ shop, isOpen, distance }: ShopCardProps) {
           {/* Name */}
           <h3
             className={`text-[16px] font-extrabold leading-snug truncate ${
-              closed ? 'text-gray-400 line-through' : 'text-[#101014]'
+              closed ? 'text-gray-400 line-through' : 'text-[#0D2138]'
             }`}
           >
             {shop.name_en}
