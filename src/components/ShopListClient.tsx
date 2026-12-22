@@ -418,7 +418,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot }: ShopLi
 
         {/* Shop list */}
         <section className={`mt-6 lg:col-start-1 ${topRatedSlot || areaSlot ? 'lg:row-start-4' : 'lg:row-start-3'} lg:mt-5`}>
-          <div className="px-4 mb-3 flex items-baseline justify-between gap-3 lg:px-0">
+          <div className="px-4 mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2 lg:px-0">
             <div className="flex items-baseline gap-2 min-w-0">
               <h2 className="text-[19px] font-black tracking-tight text-[#0D2138] shrink-0">
                 {boundsActive
