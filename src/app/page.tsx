@@ -17,7 +17,8 @@ import {
   type BlogCardPost,
 } from '@/components/HomeDiscovery';
 import ShopListClient from '@/components/ShopListClient';
-import { sortByWeightedRating } from '@/lib/rating';
+import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
+import { hasInquired } from '@/lib/inquiries';
 import { REGION_CONFIGS, getRegionIds } from '@/lib/regions';
 import type { Shop, ShopRow } from '@/types';
 
@@ -87,6 +88,7 @@ function rowToShop(row: ShopRow): Shop {
   return {
     ...row,
     location: { lat: row.lat, lng: row.lng },
+    has_inquired: hasInquired(row.id),
   };
 }
 
@@ -126,17 +128,21 @@ export default async function HomePage() {
     throw error ?? new Error('Failed to load shops');
   }
 
-  // Order by Bayesian-weighted rating so a 5.0 with 2 reviews doesn't outrank a 4.6 with 300.
-  const shops = sortByWeightedRating((data as unknown as ShopRow[]).map(rowToShop));
+  // Default list order is "recommended" (おすすめ順): shops that contacted
+  // CardMapJP themselves (GOLD) first, then Bayesian-weighted rating so a
+  // 5.0 with 2 reviews doesn't outrank a 4.6 with 300.
+  const shops = sortByRecommended((data as unknown as ShopRow[]).map(rowToShop));
 
   // HappyCow-style discovery sections (v4). Top Rated = the head of the
-  // weighted-rating order; area cards use each area's top shop photo as
+  // weighted-rating order (NOT the recommended order — the carousel is
+  // labelled Top Rated); area cards use each area's top shop photo as
   // the representative image. Both derive from the rows already fetched.
-  const topRated = shops.filter((s) => s.google_rating != null).slice(0, 12);
+  const byRating = sortByWeightedRating(shops);
+  const topRated = byRating.filter((s) => s.google_rating != null).slice(0, 12);
   const areaSummaries: AreaSummary[] = Object.values(REGION_CONFIGS)
     .map((cfg) => {
       const ids = new Set(getRegionIds(cfg));
-      const inArea = shops.filter((s) => ids.has(s.region_id));
+      const inArea = byRating.filter((s) => ids.has(s.region_id));
       const rep = inArea.find((s) => s.google_place_id) ?? inArea[0] ?? null;
       return {
         slug: cfg.slug,
@@ -153,11 +159,11 @@ export default async function HomePage() {
   // English-friendly feature: shops that report English-speaking staff,
   // TOP 5 by the same weighted-rating order. The flag + Google ratings are
   // the basis — the section copy says exactly that.
-  const englishShops = shops.filter((s) => s.english_staff);
+  const englishShops = byRating.filter((s) => s.english_staff);
   const englishTop5 = englishShops.filter((s) => s.google_rating != null).slice(0, 5);
 
   // Vintage & Promo feature: shops flagged sells_vintage, weighted order.
-  const vintageShops = shops.filter((s) => s.sells_vintage);
+  const vintageShops = byRating.filter((s) => s.sells_vintage);
   const vintageTop = vintageShops.filter((s) => s.google_rating != null).slice(0, 8);
 
   // Blog columns for the guides section. Non-critical: any failure just

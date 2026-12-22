@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { isTopRatedShop } from '@/lib/rating';
 import ShopPhoto from '@/components/ShopPhoto';
-import { TopRatedRibbon, thumbGradient } from '@/components/ShopCard';
+import { GoldRibbon, TopRatedRibbon, thumbGradient } from '@/components/ShopCard';
 
 /**
  * Vertical photo-first shop card (HappyCow grid/carousel card): photo on
@@ -25,6 +25,8 @@ export interface PhotoCardShop {
   sells_booster_box: boolean;
   sells_vintage?: boolean;
   is_closed?: boolean | null;
+  /** Shop contacted CardMapJP itself — GOLD ribbon (see lib/inquiries.ts). */
+  has_inquired?: boolean;
 }
 
 interface ShopPhotoCardProps {
@@ -50,10 +52,12 @@ export default function ShopPhotoCard({ shop, areaName, eager = false }: ShopPho
   return (
     <Link href={`/shops/${shop.id}`} className="block h-full">
       <article
-        className={`flex h-full flex-col overflow-hidden rounded-3xl border border-[#E3E9F2] transition-shadow ${
+        className={`flex h-full flex-col overflow-hidden rounded-3xl border transition-shadow ${
           closed
-            ? 'bg-gray-50 opacity-60'
-            : 'bg-white shadow-[0_4px_16px_rgba(13,33,56,0.05)] hover:shadow-[0_10px_28px_rgba(13,33,56,0.12)]'
+            ? 'border-[#E3E9F2] bg-gray-50 opacity-60'
+            : shop.has_inquired
+              ? 'border-[#E3C565] bg-white shadow-[0_4px_16px_rgba(168,127,20,0.10)] hover:shadow-[0_10px_28px_rgba(168,127,20,0.18)]'
+              : 'border-[#E3E9F2] bg-white shadow-[0_4px_16px_rgba(13,33,56,0.05)] hover:shadow-[0_10px_28px_rgba(13,33,56,0.12)]'
         }`}
       >
         {/* Photo (Places) over a gradient placeholder */}
@@ -71,7 +75,8 @@ export default function ShopPhotoCard({ shop, areaName, eager = false }: ShopPho
           {!closed && (
             <ShopPhoto shopId={shop.id} hasPlace={!!shop.google_place_id} alt={shop.name_en} eager={eager} />
           )}
-          {topRated && <TopRatedRibbon />}
+          {!closed && shop.has_inquired && <GoldRibbon />}
+          {topRated && <TopRatedRibbon lower={!closed && !!shop.has_inquired} />}
           {closed && (
             <span className="absolute right-2 top-2 rounded-full bg-red-600/90 px-2 py-0.5 text-[10px] font-extrabold text-white">
               CLOSED

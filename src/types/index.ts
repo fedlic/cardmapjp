@@ -52,6 +52,12 @@ export interface Shop {
   is_closed: boolean;
   created_at: string;
   updated_at: string;
+  /**
+   * Shop contacted CardMapJP itself (listing/correction request). Derived
+   * in code from lib/inquiries.ts — not a DB column yet (see
+   * supabase/migrations/007_add_has_inquired.sql).
+   */
+  has_inquired: boolean;
   // Joined
   inventory?: ShopInventory[];
   region?: Region;

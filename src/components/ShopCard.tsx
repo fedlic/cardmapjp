@@ -40,10 +40,25 @@ export function thumbGradient(id: string): string {
 }
 
 /** Coral ribbon shown on photos of top-rated shops (HappyCow "Friend" tag role). */
-export function TopRatedRibbon() {
+export function TopRatedRibbon({ lower = false }: { lower?: boolean }) {
   return (
-    <span className="absolute left-0 top-2 z-10 rounded-r-full bg-[#FF5A47] py-[3px] pl-2 pr-2.5 text-[9.5px] font-black leading-none text-white shadow-[0_2px_8px_rgba(255,90,71,0.45)]">
+    <span
+      className={`absolute left-0 ${lower ? 'top-[27px]' : 'top-2'} z-10 rounded-r-full bg-[#FF5A47] py-[3px] pl-2 pr-2.5 text-[9.5px] font-black leading-none text-white shadow-[0_2px_8px_rgba(255,90,71,0.45)]`}
+    >
       ★ TOP RATED
+    </span>
+  );
+}
+
+/**
+ * Gold ribbon for shops that contacted CardMapJP themselves
+ * (has_inquired — see lib/inquiries.ts). Sits above the TOP RATED
+ * ribbon when a shop has both.
+ */
+export function GoldRibbon() {
+  return (
+    <span className="absolute left-0 top-2 z-10 rounded-r-full bg-gradient-to-r from-[#A87F14] via-[#E9C767] to-[#C39A2B] py-[3px] pl-2 pr-2.5 text-[9.5px] font-black leading-none tracking-[0.08em] text-[#33270A] shadow-[0_2px_8px_rgba(168,127,20,0.5)]">
+      GOLD
     </span>
   );
 }
@@ -65,10 +80,12 @@ export default function ShopCard({ shop, isOpen, distance }: ShopCardProps) {
   return (
     <Link href={`/shops/${shop.id}`} className="block">
       <div
-        className={`flex overflow-hidden rounded-3xl border border-[#E3E9F2] transition-shadow ${
+        className={`flex overflow-hidden rounded-3xl border transition-shadow ${
           closed
-            ? 'bg-gray-50 opacity-60'
-            : 'bg-white shadow-[0_4px_16px_rgba(13,33,56,0.05)] hover:shadow-[0_8px_24px_rgba(13,33,56,0.10)]'
+            ? 'border-[#E3E9F2] bg-gray-50 opacity-60'
+            : shop.has_inquired
+              ? 'border-[#E3C565] bg-white shadow-[0_4px_16px_rgba(168,127,20,0.10)] hover:shadow-[0_8px_24px_rgba(168,127,20,0.18)]'
+              : 'border-[#E3E9F2] bg-white shadow-[0_4px_16px_rgba(13,33,56,0.05)] hover:shadow-[0_8px_24px_rgba(13,33,56,0.10)]'
         }`}
       >
         {/* Photo (Places) over a gradient placeholder with the shop initial */}
@@ -86,7 +103,8 @@ export default function ShopCard({ shop, isOpen, distance }: ShopCardProps) {
           {!closed && (
             <ShopPhoto shopId={shop.id} hasPlace={!!shop.google_place_id} alt={shop.name_en} />
           )}
-          {topRated && <TopRatedRibbon />}
+          {!closed && shop.has_inquired && <GoldRibbon />}
+          {topRated && <TopRatedRibbon lower={!closed && shop.has_inquired} />}
         </div>
 
         <div className="min-w-0 flex-1 p-3.5">
