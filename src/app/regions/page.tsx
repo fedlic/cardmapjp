@@ -102,7 +102,7 @@ export default async function RegionsPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {regions.map(({ config, stats }) => (
-            <div key={config.slug} className={`${CARD_CLASS} flex flex-col p-4`}>
+            <div key={config.slug} className={`${CARD_CLASS} relative flex flex-col p-4`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-[17px] font-extrabold leading-snug text-[#101014] truncate">
@@ -142,16 +142,22 @@ export default async function RegionsPage() {
               )}
 
               <div className="mt-auto flex items-center gap-4 pt-3">
-                <a href={`/?region=${config.slug}`} className="text-[13px] font-bold text-[#E3350D] hover:underline">
+                {/* The card itself leads to the area page (stretched link
+                    below); "View on Map" is the secondary, map-scoped route
+                    and must stay clickable above the overlay. */}
+                <a
+                  href={`/?region=${config.slug}`}
+                  className="relative z-10 text-[13px] font-bold text-[#E3350D] hover:underline"
+                >
                   View on Map
                 </a>
-                <Link
-                  href={`/regions/${config.slug}`}
-                  className="text-[13px] font-bold text-[#8B8B93] hover:text-[#101014]"
-                >
-                  Guide →
-                </Link>
+                <span className="text-[13px] font-bold text-[#8B8B93]">Guide →</span>
               </div>
+              <Link
+                href={`/regions/${config.slug}`}
+                aria-label={`${config.name_en} area page`}
+                className="absolute inset-0 rounded-[inherit]"
+              />
             </div>
           ))}
         </div>
