@@ -59,7 +59,7 @@ const jsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#E3350D",
+  themeColor: "#0D2138",
 };
 
 export const metadata: Metadata = {
@@ -119,30 +119,31 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <header className="bg-background text-[#101014] px-4 pt-4 pb-3 flex items-center justify-between shrink-0 z-50">
+        <header className="bg-[#0D2138] text-white px-4 pt-4 pb-3 flex items-center justify-between shrink-0 z-50">
           <Link href="/" className="flex flex-col leading-none" aria-label="CardMapJP home">
             <span className="text-[22px] font-black tracking-[-0.03em]">
-              CardMapJP<span className="text-[#E3350D]">.</span>
+              CardMap<span className="text-[#FF6B57]">JP</span>
+              <span className="text-[#FF6B57]">.</span>
             </span>
-            <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-[#9A9AA2]">
+            <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-white/50">
               CARD SHOP MAP — JAPAN
             </span>
           </Link>
           <nav className="flex items-center gap-3 text-sm font-bold">
-            <Link href="/" className="text-[#55555E] hover:text-[#101014] transition-colors">
+            <Link href="/" className="text-white/70 hover:text-white transition-colors">
               Home
             </Link>
-            <Link href="/regions" className="text-[#55555E] hover:text-[#101014] transition-colors">
+            <Link href="/regions" className="text-white/70 hover:text-white transition-colors">
               Regions
             </Link>
-            <Link href="/feed" className="text-[#55555E] hover:text-[#101014] transition-colors hidden md:inline">
+            <Link href="/feed" className="text-white/70 hover:text-white transition-colors hidden md:inline">
               Feed
             </Link>
-            <Link href="/blog" className="text-[#55555E] hover:text-[#101014] transition-colors hidden md:inline">
+            <Link href="/blog" className="text-white/70 hover:text-white transition-colors hidden md:inline">
               Blog
             </Link>
-            {/* AuthButton is styled for a dark background; give it a black pill. */}
-            <div className="rounded-full bg-[#101014] text-white empty:hidden [&>div]:py-0.5 [&>div]:pl-3 [&>div]:pr-0.5">
+            {/* AuthButton is styled for a dark background; give it a coral pill. */}
+            <div className="rounded-full bg-[#FF6B57] text-white empty:hidden [&>div]:py-0.5 [&>div]:pl-3 [&>div]:pr-0.5">
               <AuthButton />
             </div>
           </nav>
@@ -150,19 +151,20 @@ export default function RootLayout({
         <main className="pb-28 md:pb-0">{children}</main>
         <BottomTabBar />
         {/* pb-28 on mobile keeps the footer clear of the fixed BottomTabBar */}
-        <footer className="mt-8 border-t border-[#E6E6E0] bg-background px-4 pt-10 pb-28 md:pb-10">
+        <footer className="mt-8 bg-[#0D2138] px-4 pt-10 pb-28 md:pb-10 text-white">
           <div className="max-w-6xl mx-auto">
             <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
               <div className="max-w-sm">
-                <Link href="/" className="inline-flex flex-col leading-none text-[#101014]" aria-label="CardMapJP home">
+                <Link href="/" className="inline-flex flex-col leading-none text-white" aria-label="CardMapJP home">
                   <span className="text-[22px] font-black tracking-[-0.03em]">
-                    CardMapJP<span className="text-[#E3350D]">.</span>
+                    CardMap<span className="text-[#FF6B57]">JP</span>
+                    <span className="text-[#FF6B57]">.</span>
                   </span>
-                  <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-[#9A9AA2]">
+                  <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-white/50">
                     CARD SHOP MAP — JAPAN
                   </span>
                 </Link>
-                <p className="mt-3 text-[13px] font-medium leading-relaxed text-[#55555E]">
+                <p className="mt-3 text-[13px] font-medium leading-relaxed text-white/70">
                   Japan&apos;s card shop map — Pokemon &amp; TCG shops across Japan.
                 </p>
               </div>
@@ -170,18 +172,21 @@ export default function RootLayout({
                 aria-label="Footer"
                 className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-[13px] font-bold sm:grid-cols-3"
               >
-                <Link href="/regions" className="text-[#55555E] hover:text-[#101014] transition-colors">Regions</Link>
-                <Link href="/blog" className="text-[#55555E] hover:text-[#101014] transition-colors">Blog</Link>
-                <Link href="/contact" className="text-[#55555E] hover:text-[#101014] transition-colors">
+                <Link href="/regions" className="text-white/70 hover:text-white transition-colors">Regions</Link>
+                <Link href="/blog" className="text-white/70 hover:text-white transition-colors">Blog</Link>
+                <Link href="/contact" className="text-white/70 hover:text-white transition-colors">
                   店舗の方へ（掲載・修正依頼）
                 </Link>
-                <a href="mailto:info@fedlic.tokyo" className="text-[#55555E] hover:text-[#101014] transition-colors">Contact</a>
-                <Link href="/privacy" className="text-[#55555E] hover:text-[#101014] transition-colors">Privacy Policy</Link>
-                <Link href="/terms" className="text-[#55555E] hover:text-[#101014] transition-colors">Terms of Service</Link>
+                <a href="mailto:info@fedlic.tokyo" className="text-white/70 hover:text-white transition-colors">Contact</a>
+                <Link href="/privacy" className="text-white/70 hover:text-white transition-colors">Privacy Policy</Link>
+                <Link href="/terms" className="text-white/70 hover:text-white transition-colors">Terms of Service</Link>
               </nav>
             </div>
-            <div className="mt-8 border-t border-[#E6E6E0] pt-5 text-xs font-medium text-[#8B8B93]">
-              &copy; {new Date().getFullYear()} CardMapJP. All rights reserved.
+            <div className="mt-8 border-t border-white/15 pt-5 text-xs font-medium text-white/50">
+              <p>Amazonのアソシエイトとして、CardMapJPは適格販売により収入を得ています。</p>
+              <p className="mt-2">
+                &copy; {new Date().getFullYear()} CardMapJP. All rights reserved.
+              </p>
             </div>
           </div>
         </footer>
