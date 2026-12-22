@@ -10,6 +10,7 @@ const FILTERS = [
   { key: 'en', label: 'EN Staff' },
   { key: 'psa', label: 'PSA' },
   { key: 'box', label: 'BOX' },
+  { key: 'vintage', label: 'Vintage' },
   { key: 'beginner', label: 'Beginner' },
 ] as const;
 

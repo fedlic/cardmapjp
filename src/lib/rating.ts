@@ -10,6 +10,22 @@
 
 export const BAYES_PRIOR_WEIGHT = 20;
 
+/**
+ * "Top Rated" badge rule — a high rating backed by a real review count.
+ * Keep in sync with pinCategoryForShop in components/GoogleMapView.tsx,
+ * which uses the same thresholds for the coral map pin.
+ */
+export function isTopRatedShop(shop: {
+  google_rating: number | null;
+  google_review_count: number | null;
+}): boolean {
+  return (
+    shop.google_rating != null &&
+    shop.google_rating >= 4.7 &&
+    (shop.google_review_count ?? 0) >= 100
+  );
+}
+
 interface RatableShop {
   name_en: string;
   google_rating: number | null;
