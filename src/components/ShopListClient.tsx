@@ -49,7 +49,13 @@ interface ShopListClientProps {
 
 export default function ShopListClient({ shops }: ShopListClientProps) {
   const searchParams = useSearchParams();
-  const [showMap, setShowMap] = useState(true);
+  // The top page starts WITHOUT the map (2026-12-23 decision): nationwide
+  // pins are too dense to read, and most visitors arrive with an area in
+  // mind. The map opens only via the 「地図で見る」 button — or directly when
+  // arriving with ?region=, which is how the "View on Map" / "Open
+  // Interactive Map" links on /regions and /regions/[slug] deep-link here;
+  // an area-scoped map is the useful kind.
+  const [showMap, setShowMap] = useState(() => searchParams.get('region') !== null);
   const [searchQuery, setSearchQuery] = useState('');
   const { position: userLocation, status: geoStatus, requestLocation, clearLocation } = useGeolocation();
   const nearMeActive = userLocation !== null;
@@ -237,16 +243,33 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
         className={
           showMap
             ? 'flex flex-col lg:grid lg:grid-cols-[440px_minmax(0,1fr)] lg:items-start lg:gap-x-5 lg:px-4'
-            : 'flex flex-col'
+            : 'flex flex-col lg:mx-auto lg:w-full lg:max-w-[960px] lg:px-4'
         }
       >
-        {/* Toolbar: search + filters. Mobile: first thing under the header.
-            Desktop: top of the list column. */}
+        {/* Toolbar: search + filters + the map toggle. Mobile: first thing
+            under the header. Desktop: top of the list column. The page body
+            is search → filters → areas → shop list; the map is on-demand. */}
         <div className="px-4 pt-3 lg:col-start-1 lg:row-start-1 lg:px-0 lg:pt-4">
           {filterBar}
+          <button
+            onClick={toggleMap}
+            aria-expanded={showMap}
+            className={
+              showMap
+                ? 'mt-3 flex w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#0D2138]/25 bg-white px-4 py-3 text-[13.5px] font-extrabold text-[#0D2138] transition-colors hover:border-[#0D2138]/50'
+                : 'mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#0D2138] px-4 py-3 text-[13.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(13,33,56,0.22)] transition-colors hover:bg-[#16324F]'
+            }
+          >
+            {showMap ? (
+              <X className="size-4" strokeWidth={3} />
+            ) : (
+              <MapPin className="size-4 text-[#FF6B57]" strokeWidth={3} />
+            )}
+            {showMap ? '地図を閉じる' : '地図で見る'}
+          </button>
         </div>
 
-        {/* Map. Mobile: directly under the toolbar, in the first screen.
+        {/* Map (on-demand). Mobile: directly under the toolbar.
             Desktop: right column, sticky while the list scrolls past it. */}
         {showMap && (
           <div className="mt-3 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:sticky lg:top-4 lg:mt-4">
@@ -361,7 +384,7 @@ export default function ShopListClient({ shops }: ShopListClientProps) {
                 className="flex items-center gap-1 text-xs font-bold text-[#FF5A47]"
               >
                 <MapPin className="size-3.5" />
-                {showMap ? 'Hide Map' : 'Show Map'}
+                {showMap ? '地図を閉じる' : '地図で見る'}
               </button>
             </div>
           </div>
