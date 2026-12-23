@@ -1,6 +1,7 @@
 import { Globe } from 'lucide-react';
 import type { Shop, OpenHours } from '@/types';
 import SectionHeading, { CARD_CLASS } from './SectionHeading';
+import TrackedLink from '@/components/TrackedLink';
 
 interface InfoSectionProps {
   shop: Shop;
@@ -111,15 +112,29 @@ export function OfficialLinks({ shop }: InfoSectionProps) {
       <SectionHeading id="shop-links-heading" title="公式リンク" label="OFFICIAL LINKS" />
       <div className="flex flex-wrap gap-2">
         {shop.website_url && (
-          <a href={shop.website_url} target="_blank" rel="noopener noreferrer" className={pill}>
+          <TrackedLink
+            href={shop.website_url}
+            event="shop_outbound_click"
+            params={{ shop_id: shop.id, shop_name: shop.name_en, link_kind: 'website' }}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={pill}
+          >
             <Globe className="size-4 text-[#E3350D]" aria-hidden="true" />
             Website
-          </a>
+          </TrackedLink>
         )}
         {twitterHandle && (
-          <a href={`https://x.com/${twitterHandle}`} target="_blank" rel="noopener noreferrer" className={pill}>
+          <TrackedLink
+            href={`https://x.com/${twitterHandle}`}
+            event="shop_outbound_click"
+            params={{ shop_id: shop.id, shop_name: shop.name_en, link_kind: 'x' }}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={pill}
+          >
             @{twitterHandle}
-          </a>
+          </TrackedLink>
         )}
       </div>
     </section>
