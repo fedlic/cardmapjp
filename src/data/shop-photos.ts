@@ -29,6 +29,10 @@ export const SHOP_PHOTOS: Record<string, ShopPhoto[]> = {
     { src: dir('e5000000-0000-0000-0000-000000000291', 1), width: 1200, height: 1600, alt: 'Shop entrance' },
     { src: dir('e5000000-0000-0000-0000-000000000291', 2), width: 1600, height: 1200, alt: 'Inside the shop' },
   ],
+  // トレカショップLAMB 池袋本店 (photo by FEDLIC TOKYO, 2026-12-23)
+  'd1000000-0000-0000-0000-000000000103': [
+    { src: dir('d1000000-0000-0000-0000-000000000103', 1), width: 442, height: 331, alt: 'Storefront at night' },
+  ],
   // ホビーラウンジ (Multiple Inc., 2026-12-11)
   'e5000000-0000-0000-0000-000000000292': [
     { src: dir('e5000000-0000-0000-0000-000000000292', 1), width: 680, height: 510, alt: 'Building exterior' },
