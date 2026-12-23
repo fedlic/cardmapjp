@@ -2,6 +2,7 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicServerClient } from '@/lib/supabase/server';
+import { getRegionConfigByRegionId } from '@/lib/regions';
 import { hasInquired } from '@/lib/inquiries';
 import ShopDetailContent from '@/components/ShopDetail/ShopDetailContent';
 import type { Shop, ShopRow, ShopInventory, Review, GoogleReview, OpenHours } from '@/types';
@@ -77,19 +78,52 @@ const PAYMENT_MAP: Record<string, string> = {
   cash: 'Cash', visa: 'Visa', mastercard: 'MasterCard', ic: 'IC Card',
 };
 
+const DAY_OF_WEEK: Record<string, string> = {
+  monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday',
+  friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday',
+};
+
 function buildJsonLd(shop: Shop) {
+  const region = getRegionConfigByRegionId(shop.region_id);
+  const address: Record<string, unknown> = {
+    '@type': 'PostalAddress',
+    streetAddress: shop.address_en,
+    addressCountry: 'JP',
+  };
+  // addressRegion is the prefecture; addressLocality the area/city name.
+  // (Previously locality was hardcoded to Tokyo, which was wrong for the
+  // ~40% of shops outside Tokyo.)
+  if (region) {
+    address.addressRegion = region.prefecture;
+    address.addressLocality = region.city;
+  }
   const ld: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Store',
+    '@id': `https://cardmapjp.vercel.app/shops/${shop.id}`,
     name: shop.name_en,
     alternateName: shop.name_jp,
     url: `https://cardmapjp.vercel.app/shops/${shop.id}`,
     geo: { '@type': 'GeoCoordinates', latitude: shop.location.lat, longitude: shop.location.lng },
-    address: { '@type': 'PostalAddress', streetAddress: shop.address_en, addressLocality: 'Tokyo', addressCountry: 'JP' },
+    address,
   };
+  if (shop.ai_summary) ld.description = shop.ai_summary;
+  if (shop.google_place_id) {
+    ld.image = `https://cardmapjp.vercel.app/api/shop-photo/${shop.id}`;
+  }
   if (shop.phone) ld.telephone = shop.phone;
-  if (shop.website_url) ld.sameAs = shop.website_url;
-  if (shop.open_hours) ld.openingHours = formatOpeningHours(shop.open_hours);
+  if (shop.website_url) ld.sameAs = [shop.website_url];
+  if (shop.open_hours) {
+    ld.openingHours = formatOpeningHours(shop.open_hours);
+    ld.openingHoursSpecification = Object.entries(shop.open_hours)
+      .filter(([, slot]) => slot !== null)
+      .map(([day, slot]) => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: DAY_OF_WEEK[day],
+        opens: slot!.open,
+        closes: slot!.close,
+      }));
+  }
   if (shop.payment_methods?.length) {
     ld.paymentAccepted = shop.payment_methods.map((m) => PAYMENT_MAP[m] || m).join(', ');
   }

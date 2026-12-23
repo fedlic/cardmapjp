@@ -4,14 +4,14 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Guides in English | CardMapJP',
   description:
-    "English guides to Japan's trading card shops: Akihabara — 88 card shops around one station — and the wider Tokyo scene in Ikebukuro, Nakano, Shinjuku and Shibuya.",
+    "English guides to Japan's trading card shops: Akihabara — 117 card shops around one station — and the wider Tokyo scene in Ikebukuro, Nakano, Shinjuku and Shibuya.",
   alternates: {
     canonical: '/en',
   },
   openGraph: {
     title: 'Guides in English | CardMapJP',
     description:
-      "English guides to Japan's trading card shops: Akihabara — 88 card shops around one station — and the wider Tokyo scene in Ikebukuro, Nakano, Shinjuku and Shibuya.",
+      "English guides to Japan's trading card shops: Akihabara — 117 card shops around one station — and the wider Tokyo scene in Ikebukuro, Nakano, Shinjuku and Shibuya.",
     type: 'website',
     url: 'https://cardmapjp.vercel.app/en',
     images: [
@@ -32,7 +32,7 @@ export default function EnglishGuidesPage() {
         CardMapJP Guides in English
       </h1>
       <p className="text-gray-500 mb-6">
-        CardMapJP lists 340 trading card shops across Japan. Our English guides
+        CardMapJP lists 527 trading card shops across Japan. Our English guides
         help visiting collectors plan where to go — starting with Akihabara, the
         densest card-shopping neighborhood in the world.
       </p>
@@ -57,7 +57,7 @@ export default function EnglishGuidesPage() {
               Collectors
             </h2>
             <p className="text-sm text-gray-600 line-clamp-2">
-              Akihabara packs 88 card shops into a few walkable blocks. Where to
+              Akihabara packs 117 card shops into a few walkable blocks. Where to
               find Pokemon singles, vintage cards, PSA slabs and booster boxes —
               and how to shop like a local.
             </p>
@@ -71,7 +71,7 @@ export default function EnglishGuidesPage() {
             </h2>
             <p className="text-sm text-gray-600 line-clamp-2">
               Beyond Akihabara, Tokyo's card scene spreads across Ikebukuro,
-              Nakano, Shinjuku and Shibuya — 141 shops on CardMapJP. Which
+              Nakano, Shinjuku and Shibuya — 183 shops on CardMapJP. Which
               neighborhood fits what you collect, and how to combine them in
               one trip.
             </p>

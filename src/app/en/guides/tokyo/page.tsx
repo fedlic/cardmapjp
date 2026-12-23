@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 const TITLE =
   "Tokyo Pokemon Card Shops: A Collector's Guide to Ikebukuro, Nakano, Shinjuku and Shibuya";
 const DESCRIPTION =
-  "Beyond Akihabara, Tokyo's card scene spreads across Ikebukuro, Nakano, Shinjuku and Shibuya — 141 shops on CardMapJP. Which neighborhood fits what you collect, and how to combine them in one trip.";
+  "Beyond Akihabara, Tokyo's card scene spreads across Ikebukuro, Nakano, Shinjuku and Shibuya — 183 shops on CardMapJP. Which neighborhood fits what you collect, and how to combine them in one trip.";
 const PAGE_URL = 'https://cardmapjp.vercel.app/en/guides/tokyo';
 
 export const metadata: Metadata = {
@@ -85,12 +85,12 @@ export default function TokyoGuidePage() {
 
       <div className="space-y-4">
         <p className={pClass}>
-          Akihabara gets the fame — and it earns it, with 88 card shops around
+          Akihabara gets the fame — and it earns it, with 117 card shops around
           one station (we wrote a{' '}
           <Link href="/en/guides/akihabara" className="text-[#E3350D] underline">
             whole guide to Akihabara
           </Link>
-          ). But Tokyo's card scene does not end there. CardMapJP lists 141
+          ). But Tokyo's card scene does not end there. CardMapJP lists 183
           shops across eight Tokyo areas, and the other neighborhoods each have
           a different personality: Ikebukuro's big all-round cluster, Nakano's
           vintage maze, Shinjuku's split east-west scene, and Shibuya's
@@ -318,9 +318,9 @@ export default function TokyoGuidePage() {
             How many card shops are there in Tokyo?
           </p>
           <p className={pClass}>
-            CardMapJP lists 141 shops across eight Tokyo areas: Akihabara
-            (88), Ikebukuro (12), Shibuya (10), Shinjuku (8), Nakano (8),
-            Tachikawa (7), Machida (6) and Kichijoji (2) — out of 340 shops
+            CardMapJP lists 183 shops across eight Tokyo areas: Akihabara
+            (117), Ikebukuro (16), Shibuya (11), Shinjuku (8), Nakano (8),
+            Tachikawa (12), Machida (7) and Kichijoji (4) — out of 527 shops
             listed across Japan.
           </p>
         </div>

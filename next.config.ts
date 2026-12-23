@@ -13,6 +13,9 @@ const agentReadyPaths = [
   "/en/guides/akihabara",
   "/en/guides/tokyo",
   "/en/prices",
+  "/regions",
+  "/regions/:slug",
+  "/shops/:id",
 ];
 
 const nextConfig: NextConfig = {
