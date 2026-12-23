@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { isAdminRequestAuthenticated } from '@/lib/admin-auth';
+import { LANG_COOKIE, blogCounterpartPath, resolveLang } from '@/lib/i18n';
 
 const ADMIN_PUBLIC_PATHS = [
   '/admin/login',
@@ -16,6 +17,14 @@ export async function proxy(request: NextRequest) {
   if (pathname === '/auth/callback') {
     return NextResponse.next();
   }
+
+  // --- Language entry points (i18n Phase 1) ---
+  // Only `/blog` and `/blog/*` redirect: Japanese visitors (cookie, else
+  // Accept-Language) go to the /ja counterpart. `/` passes through — the
+  // Japanese top page is Phase 2. No cookie is ever set here; only the
+  // LanguageSwitcher writes it.
+  const languageRedirect = getLanguageRedirect(request);
+  if (languageRedirect) return languageRedirect;
 
   // --- Supabase session refresh (all routes) ---
   let response = NextResponse.next({ request });
@@ -57,6 +66,23 @@ export async function proxy(request: NextRequest) {
   }
 
   return response;
+}
+
+function getLanguageRedirect(request: NextRequest): NextResponse | null {
+  const { pathname } = request.nextUrl;
+  if (pathname !== '/blog' && !pathname.startsWith('/blog/')) return null;
+
+  const lang = resolveLang(
+    request.cookies.get(LANG_COOKIE)?.value,
+    request.headers.get('accept-language')
+  );
+  if (lang !== 'ja') return null;
+
+  const target = blogCounterpartPath(pathname, 'ja');
+  if (!target) return null;
+  const url = request.nextUrl.clone();
+  url.pathname = target;
+  return NextResponse.redirect(url);
 }
 
 export const config = {

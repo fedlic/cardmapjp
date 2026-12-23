@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { createPublicServerClient } from '@/lib/supabase/server';
 import { ALL_REGION_SLUGS } from '@/lib/regions';
+import { getBlogPosts } from '@/lib/blog';
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://cardmapjp.vercel.app';
 
@@ -26,23 +27,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.9,
   }));
 
-  // Blog posts
-  let blogEntries: MetadataRoute.Sitemap = [];
-  try {
-    const { data: posts } = await supabase
-      .from('blog_posts')
-      .select('slug, published_at')
-      .order('published_at', { ascending: false });
-
-    blogEntries = (posts ?? []).map((post: { slug: string; published_at: string | null }) => ({
-      url: `${BASE_URL}/blog/${post.slug}`,
-      lastModified: post.published_at ?? new Date().toISOString(),
+  // Blog posts: legacy /blog/<slug> URLs plus the Japanese /ja/blog/<slug>
+  // pages. getBlogPosts never throws (ビルド時にSupabaseへ接続できない場合は空配列).
+  const posts = await getBlogPosts();
+  const blogEntries: MetadataRoute.Sitemap = posts.flatMap((post) => {
+    const lastModified = post.published_at ?? new Date().toISOString();
+    return [`/blog/${post.slug}`, `/ja/blog/${post.slug}`].map((path) => ({
+      url: `${BASE_URL}${path}`,
+      lastModified,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     }));
-  } catch {
-    // ビルド時にSupabaseへ接続できない場合は空配列で継続
-  }
+  });
 
   return [
     {
@@ -59,6 +55,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${BASE_URL}/blog`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/ja/blog`,
       lastModified: new Date().toISOString(),
       changeFrequency: 'weekly',
       priority: 0.8,

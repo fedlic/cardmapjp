@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Home, Map, MapPin, Newspaper } from 'lucide-react';
+import { useLang } from '@/hooks/useLang';
+import { blogIndexPath, isBlogPath } from '@/lib/i18n';
 
 // Mobile bottom tab bar (hidden on md+ — the desktop header nav covers
 // those routes). Four tabs since 2026-12-23: Home / Map / Areas / Columns.
@@ -15,6 +17,8 @@ export default function BottomTabBar() {
   // handled by ShopListClient); Home is the same page with the map closed,
   // so the two are told apart by the query param.
   const mapOpen = pathname === '/' && searchParams.get('map') === '1';
+  // Columns tab follows the language: /ja path → ja, else cookie, else en.
+  const lang = useLang();
 
   const tabs = [
     { href: '/', label: 'Home', icon: Home, active: pathname === '/' && !mapOpen },
@@ -26,10 +30,10 @@ export default function BottomTabBar() {
       active: pathname.startsWith('/regions'),
     },
     {
-      href: '/blog',
+      href: blogIndexPath(lang),
       label: 'Columns',
       icon: Newspaper,
-      active: pathname.startsWith('/blog'),
+      active: isBlogPath(pathname),
     },
   ] as const;
 
