@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { MapPin, Search, X } from 'lucide-react';
 import FilterBar, { getActiveFilters } from '@/components/FilterBar';
 import ShopCard from '@/components/ShopCard';
-import AdBanner from '@/components/AdBanner';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { haversineKm } from '@/lib/geo';
 import { REGION_CENTERS, REGION_CONFIGS, getRegionIds } from '@/lib/regions';
@@ -509,18 +508,17 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
               </p>
             ) : (
             <>
-              {visibleItems.map(({ shop, isOpen, distance }, index) => (
+              {/* No in-feed ad units inside the list: an unfilled AdSense
+                  unit reserved ~400px of blank space between cards
+                  (reported 2026-12-23). Promotional blocks live below
+                  the list, per the v2 layout decision. */}
+              {visibleItems.map(({ shop, isOpen, distance }) => (
                 <div key={shop.id}>
                   <ShopCard
                     shop={shop}
                     isOpen={isOpen ?? undefined}
                     distance={distance}
                   />
-                  {(index === 4 || index === 14) && (
-                    <div className="my-3">
-                      <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED || "6624319605"} format="auto" />
-                    </div>
-                  )}
                 </div>
               ))}
               {hiddenCount > 0 && (
