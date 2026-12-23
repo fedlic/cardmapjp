@@ -17,6 +17,7 @@ import {
   nextVisibleCount,
   remainingShopCount,
   shopMatchesSearch,
+  shouldHideDiscoverySections,
 } from '@/lib/shop-list';
 import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
 import type { Shop } from '@/types';
@@ -82,7 +83,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
     () => searchParams.get('region') !== null || searchParams.get('map') === '1',
   );
   const [searchQuery, setSearchQuery] = useState('');
-  const { position: userLocation, status: geoStatus, requestLocation, clearLocation } = useGeolocation();
+  const { position: userLocation, status: geoStatus, error: geoError, requestLocation, clearLocation } = useGeolocation();
   const nearMeActive = userLocation !== null;
   const [sortMode, setSortMode] = useState<SortMode>('recommended');
 
@@ -128,6 +129,25 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
   }, [regionParam]);
 
   const activeFilters = useMemo(() => getActiveFilters(searchParams), [searchParams]);
+
+  // While a search / filter / region / near-me context is active, the
+  // unfiltered discovery slots (Top Rated carousel, Explore by Area) are
+  // hidden so the filtered results sit directly under the search box —
+  // otherwise the carousel keeps showing unrelated shops and the search
+  // looks broken (reported 2026-12-23).
+  const hideDiscovery = shouldHideDiscoverySections({
+    searchQuery,
+    activeFilterCount: activeFilters.size,
+    hasRegion: regionParam !== null,
+    nearMeActive,
+  });
+  const discoveryVisible = !hideDiscovery && Boolean(topRatedSlot || areaSlot);
+  // A geolocation failure (denied / unavailable / timeout) used to fail
+  // silently: the list just stayed in the recommended order and Near Me
+  // looked broken. Surface the reason instead.
+  const geoFailed =
+    !nearMeActive &&
+    (geoStatus === 'denied' || geoStatus === 'unavailable' || geoStatus === 'timeout');
 
   const filtered = useMemo(() => {
     let list = shops;
@@ -326,6 +346,11 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
             is search → filters → areas → shop list; the map is on-demand. */}
         <div className="px-4 pt-3 lg:col-start-1 lg:row-start-1 lg:px-0 lg:pt-4">
           {filterBar}
+          {geoFailed && (
+            <p role="alert" className="mt-2 text-xs font-bold text-[#C23B2A]">
+              {geoError ?? 'Location is unavailable'} — showing all shops in the recommended order instead.
+            </p>
+          )}
           <button
             onClick={toggleMap}
             aria-expanded={showMap}
@@ -352,7 +377,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
         {/* Map (on-demand). Mobile: directly under the toolbar.
             Desktop: right column, sticky while the list scrolls past it. */}
         {showMap && (
-          <div className={`mt-3 lg:col-start-2 lg:row-start-1 ${topRatedSlot || areaSlot ? 'lg:row-span-4' : 'lg:row-span-3'} lg:sticky lg:top-4 lg:mt-4`}>
+          <div className={`mt-3 lg:col-start-2 lg:row-start-1 ${discoveryVisible ? 'lg:row-span-4' : 'lg:row-span-2'} lg:sticky lg:top-4 lg:mt-4`}>
             <div className="home-map relative h-[46dvh] min-h-[300px] overflow-hidden bg-[#E7EDF2] lg:h-[calc(100dvh-2rem)] lg:rounded-[28px] lg:shadow-[0_12px_32px_rgba(13,33,56,0.14)]">
               {/* isolate keeps Leaflet's pane z-indexes below the overlays */}
               <div className="absolute inset-0 isolate z-0">
@@ -377,7 +402,8 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
                 </button>
               )}
               <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-[12px] bg-[#0D2138]/90 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">
-                <span className="text-[#FF6B57]">{shops.length}</span> shops across Japan
+                <span className="text-[#FF6B57]">{mapShops.length}</span>{' '}
+                {mapShops.length === shops.length ? 'shops across Japan' : 'shops in your results'}
               </div>
             </div>
             {/* Pin legend */}
@@ -396,16 +422,18 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
           </div>
         )}
 
-        {/* Top Rated photo carousel (server-rendered slot) */}
-        {topRatedSlot && (
+        {/* Top Rated photo carousel (server-rendered slot). Hidden while
+            a search/filter context is active (see hideDiscovery). */}
+        {!hideDiscovery && topRatedSlot && (
           <div className="lg:col-start-1 lg:row-start-2">{topRatedSlot}</div>
         )}
 
         {/* Areas: photo cards when the server slot is provided, otherwise
-            the major-area chips — the full list lives on /regions. */}
-        {areaSlot ? (
+            the major-area chips — the full list lives on /regions. Also
+            hidden while a search/filter context is active. */}
+        {!hideDiscovery && areaSlot ? (
           <div className="lg:col-start-1 lg:row-start-3">{areaSlot}</div>
-        ) : topAreaChips.length > 0 && (
+        ) : !hideDiscovery && topAreaChips.length > 0 && (
           <section className={`mt-5 lg:col-start-1 ${topRatedSlot ? 'lg:row-start-3' : 'lg:row-start-2'} lg:mt-4`}>
             <div className="mb-2.5 flex items-baseline justify-between px-4 lg:px-0">
               <h2 className="text-[15px] font-black tracking-tight text-[#0D2138]">Explore by Area</h2>
@@ -442,7 +470,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
         )}
 
         {/* Shop list */}
-        <section className={`mt-6 lg:col-start-1 ${topRatedSlot || areaSlot ? 'lg:row-start-4' : 'lg:row-start-3'} lg:mt-5`}>
+        <section className={`mt-6 lg:col-start-1 ${discoveryVisible ? 'lg:row-start-4' : 'lg:row-start-2'} lg:mt-5`}>
           <div className="px-4 mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2 lg:px-0">
             <div className="flex items-baseline gap-2 min-w-0">
               <h2 className="text-[19px] font-black tracking-tight text-[#0D2138] shrink-0">
@@ -476,7 +504,10 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
               <span className="text-xs font-semibold text-[#8B8B93]">
                 {boundsActive
                   ? `${inView.length} shops in this area`
-                  : `${filtered.length} shops${userLocation ? ' nearby' : ''}`}
+                  : // Near Me sorts by distance but does not drop far
+                    // shops, so a "N shops nearby" label overstates the
+                    // result — plain count only.
+                    `${filtered.length} shops`}
               </span>
               {boundsActive && (
                 <button
