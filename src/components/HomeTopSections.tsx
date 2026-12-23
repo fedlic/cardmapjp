@@ -1,5 +1,6 @@
 import { ArrowUpRight, MessagesSquare } from 'lucide-react';
 import { getUpcomingReleases } from '@/lib/releases';
+import TrackedLink from '@/components/TrackedLink';
 
 // Below-the-list home sections (v2, map-first): JTI Discord banner, partners,
 // release schedule. Design A palette: navy #0D2138 + coral #FF6B57/#FF5A47.
@@ -8,8 +9,9 @@ import { getUpcomingReleases } from '@/lib/releases';
 export function DiscordBanner() {
   return (
     <section aria-label="Japan TCG Intelligence on Discord" className="px-4 pt-4">
-      <a
+      <TrackedLink
         href="https://discord.gg/NGGVF4nq"
+        event="discord_click"
         target="_blank"
         rel="noopener noreferrer"
         className="group mx-auto flex max-w-6xl items-center gap-3.5 rounded-[22px] bg-[#5865F2] p-4 text-white shadow-[0_10px_28px_rgba(88,101,242,0.35)] transition-shadow hover:shadow-[0_14px_34px_rgba(88,101,242,0.45)] sm:p-5"
@@ -29,7 +31,7 @@ export function DiscordBanner() {
           className="size-5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           aria-hidden="true"
         />
-      </a>
+      </TrackedLink>
     </section>
   );
 }
@@ -63,15 +65,17 @@ export function ReleaseScheduleSection() {
               <p className="mt-1 text-[12px] font-semibold text-[#7A8798]">
                 Release: {r.release} ・ {r.price}
               </p>
-              <a
+              <TrackedLink
                 href={r.amazon}
+                event="amazon_click"
+                params={{ release_name: r.name }}
                 target="_blank"
                 rel="sponsored nofollow noopener"
                 className="mt-2.5 inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#FF5A47] hover:text-[#FF6B57]"
               >
                 View on Amazon
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
+              </TrackedLink>
             </div>
           ))}
         </div>
@@ -104,9 +108,11 @@ export function PartnersSection() {
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {PARTNERS.map((p) => (
-            <a
+            <TrackedLink
               key={p.name}
               href={p.href}
+              event="partner_click"
+              params={{ partner_name: p.name }}
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center justify-between gap-3 rounded-3xl border border-[#E3E9F2] bg-white p-4 shadow-[0_4px_16px_rgba(13,33,56,0.05)] transition-shadow hover:shadow-[0_8px_24px_rgba(13,33,56,0.10)]"
@@ -121,7 +127,7 @@ export function PartnersSection() {
                 className="size-5 shrink-0 text-[#FF5A47] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
-            </a>
+            </TrackedLink>
           ))}
         </div>
       </div>
