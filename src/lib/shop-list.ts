@@ -81,3 +81,20 @@ export function isShopOpenAt(
 export function isShopOpenNow(hours: OpenHours | null): boolean | undefined {
   return isShopOpenAt(hours);
 }
+
+/** Shops rendered per "Show more shops" page in the home list. */
+export const SHOP_LIST_PAGE_SIZE = 20;
+
+/** Visible count after one "Show more" click, capped at the list length. */
+export function nextVisibleCount(
+  current: number,
+  total: number,
+  pageSize: number = SHOP_LIST_PAGE_SIZE,
+): number {
+  return Math.max(0, Math.min(current + pageSize, total));
+}
+
+/** How many shops are still hidden behind the "Show more" button. */
+export function remainingShopCount(visible: number, total: number): number {
+  return Math.max(0, total - visible);
+}

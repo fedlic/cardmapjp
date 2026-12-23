@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { OpenHours } from '@/types';
 import {
+  SHOP_LIST_PAGE_SIZE,
   isShopOpenAt,
+  nextVisibleCount,
   normalizeShopSearch,
+  remainingShopCount,
   shopMatchesSearch,
 } from './shop-list';
 
@@ -45,5 +48,20 @@ describe('shop list helpers', () => {
   it('distinguishes missing hours from a closed day', () => {
     expect(isShopOpenAt(null, new Date('2026-12-14T05:00:00Z'))).toBeUndefined();
     expect(isShopOpenAt({}, new Date('2026-12-14T05:00:00Z'))).toBe(false);
+  });
+
+  it('pages the list by SHOP_LIST_PAGE_SIZE and caps at the total', () => {
+    expect(SHOP_LIST_PAGE_SIZE).toBe(20);
+    expect(nextVisibleCount(20, 100)).toBe(40);
+    expect(nextVisibleCount(80, 95)).toBe(95);
+    expect(nextVisibleCount(95, 95)).toBe(95);
+    expect(nextVisibleCount(0, 7, 5)).toBe(5);
+    expect(nextVisibleCount(20, 0)).toBe(0);
+  });
+
+  it('counts the shops still hidden behind Show more', () => {
+    expect(remainingShopCount(20, 53)).toBe(33);
+    expect(remainingShopCount(20, 12)).toBe(0);
+    expect(remainingShopCount(53, 53)).toBe(0);
   });
 });
