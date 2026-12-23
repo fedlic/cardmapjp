@@ -153,3 +153,11 @@
   border-top-left-radius: 8px;
   font-size: 9px;
 }
+
+/* AdSense: collapse units Google could not fill. Without this, an
+   unfilled responsive unit keeps its reserved height and shows as a
+   large blank block (seen in the shop list 2026-12-23). Google marks
+   such units with data-ad-status="unfilled" on the <ins> element. */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
