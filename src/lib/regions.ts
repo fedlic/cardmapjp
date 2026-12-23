@@ -1221,6 +1221,13 @@ export function getRegionConfig(slug: string): RegionConfig | undefined {
   return REGION_CONFIGS[slug];
 }
 
+/** Find the area config that owns a DB region_id (primary or alias). */
+export function getRegionConfigByRegionId(regionId: string): RegionConfig | undefined {
+  return Object.values(REGION_CONFIGS).find((config) =>
+    getRegionIds(config).includes(regionId),
+  );
+}
+
 /** All DB region_ids that belong to this area (primary + aliases). */
 export function getRegionIds(config: RegionConfig): string[] {
   return [config.region_id, ...(config.alias_region_ids ?? [])];
