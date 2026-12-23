@@ -159,3 +159,56 @@ describe('admin route protection', () => {
     }
   );
 });
+
+describe('language entry points', () => {
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example.supabase.co';
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-anon-key';
+  });
+
+  afterEach(() => {
+    process.env = { ...ORIGINAL_ENV };
+  });
+
+  function langRequest(path: string, headers: Record<string, string> = {}) {
+    return new NextRequest(`https://example.test${path}`, { headers });
+  }
+
+  it.each([
+    ['/blog', 'https://example.test/ja/blog'],
+    ['/blog/tokyo-pokemon-card-shops', 'https://example.test/ja/blog/tokyo-pokemon-card-shops'],
+  ])('redirects %s for a Japanese browser', async (path, location) => {
+    const response = await proxy(langRequest(path, { 'accept-language': 'ja-JP,ja;q=0.9,en;q=0.8' }));
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(location);
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('redirects /blog when the cookie says ja', async () => {
+    const response = await proxy(langRequest('/blog', { cookie: 'cmj-lang=ja', 'accept-language': 'en-US' }));
+
+    expect(response.headers.get('location')).toBe('https://example.test/ja/blog');
+  });
+
+  it('lets an en cookie override a Japanese browser', async () => {
+    const response = await proxy(langRequest('/blog', { cookie: 'cmj-lang=en', 'accept-language': 'ja-JP' }));
+
+    expect(response.status).toBe(200);
+  });
+
+  it.each(['/', '/ja/blog', '/regions', '/blogger'])(
+    'does not redirect %s for a Japanese browser',
+    async (path) => {
+      const response = await proxy(langRequest(path, { 'accept-language': 'ja-JP' }));
+
+      expect(response.status).toBe(200);
+    }
+  );
+
+  it('does not redirect /blog for an English browser', async () => {
+    const response = await proxy(langRequest('/blog', { 'accept-language': 'en-US,en;q=0.9' }));
+
+    expect(response.status).toBe(200);
+  });
+});

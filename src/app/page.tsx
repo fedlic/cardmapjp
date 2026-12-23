@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { createPublicServerClient } from '@/lib/supabase/server';
+import { getBlogPosts } from '@/lib/blog';
 import AppStoreCta from '@/components/AppStoreCta';
 import {
   DiscordBanner,
@@ -93,20 +94,20 @@ function rowToShop(row: ShopRow): Shop {
   };
 }
 
-/** Latest blog columns for the guides section. Returns [] on any failure. */
-async function getBlogPosts(): Promise<BlogCardPost[]> {
-  try {
-    const supabase = createPublicServerClient();
-    const { data, error } = await supabase
-      .from('blog_posts')
-      .select('slug,title,description,tags,published_at')
-      .order('published_at', { ascending: false })
-      .limit(6);
-    if (error || !data) return [];
-    return data as BlogCardPost[];
-  } catch {
-    return [];
-  }
+/**
+ * Latest blog columns for the guides section, in English where a
+ * translation exists (the top page is the English default surface).
+ * Returns [] on any failure.
+ */
+async function getBlogCardPosts(): Promise<BlogCardPost[]> {
+  const posts = await getBlogPosts({ limit: 6 });
+  return posts.map((post) => ({
+    slug: post.slug,
+    title: post.title_en ?? post.title,
+    description: post.description_en ?? post.description,
+    tags: post.tags,
+    published_at: post.published_at,
+  }));
 }
 
 export default async function HomePage() {
@@ -170,7 +171,7 @@ export default async function HomePage() {
   // Blog columns for the guides section. Non-critical: any failure just
   // hides the section (unlike the shop query above, which must throw so a
   // transient outage never gets cached as the homepage).
-  const blogPosts = await getBlogPosts();
+  const blogPosts = await getBlogCardPosts();
 
   return (
     <>

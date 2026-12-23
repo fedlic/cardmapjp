@@ -5,6 +5,8 @@ import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react";
 import AuthButton from "@/components/AuthButton";
 import BottomTabBar from "@/components/BottomTabBar";
+import BlogNavLink from "@/components/BlogNavLink";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import AdSenseScript from "@/components/AdSenseScript";
@@ -143,9 +145,10 @@ export default function RootLayout({
             <Link href="/feed" className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden md:inline">
               Feed
             </Link>
-            <Link href="/blog" className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden md:inline">
+            <BlogNavLink className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden md:inline">
               Blog
-            </Link>
+            </BlogNavLink>
+            <LanguageSwitcher />
             {/* AuthButton is styled for a dark background; give it a coral pill. */}
             <div className="rounded-full bg-[#FF6B57] text-white empty:hidden [&>div]:py-0.5 [&>div]:pl-3 [&>div]:pr-0.5">
               <AuthButton />
@@ -161,6 +164,7 @@ export default function RootLayout({
         {/* pb-28 on mobile keeps the footer clear of the fixed BottomTabBar */}
         <footer className="mt-8 bg-[#0D2138] px-4 pt-10 pb-28 md:pb-10 text-white">
           <div className="max-w-6xl mx-auto">
+            <LanguageSwitcher tone="dark" className="mb-6" />
             <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
               <div className="max-w-sm">
                 <Link href="/" className="inline-flex flex-col leading-none text-white" aria-label="CardMapJP home">
@@ -181,7 +185,7 @@ export default function RootLayout({
                 className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-[13px] font-bold sm:grid-cols-3"
               >
                 <Link href="/regions" className="text-white/70 hover:text-white transition-colors">Regions</Link>
-                <Link href="/blog" className="text-white/70 hover:text-white transition-colors">Blog</Link>
+                <BlogNavLink className="text-white/70 hover:text-white transition-colors">Blog</BlogNavLink>
                 <Link href="/contact" className="text-white/70 hover:text-white transition-colors">
                   For Shop Owners（掲載・修正依頼）
                 </Link>
