@@ -7,12 +7,17 @@ import Link from 'next/link';
 import { MapPin, Search, X } from 'lucide-react';
 import FilterBar, { getActiveFilters } from '@/components/FilterBar';
 import ShopCard from '@/components/ShopCard';
-import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { haversineKm } from '@/lib/geo';
 import { REGION_CENTERS, REGION_CONFIGS, getRegionIds } from '@/lib/regions';
 import type { MapBounds } from '@/components/GoogleMapView';
-import { isShopOpenNow, shopMatchesSearch } from '@/lib/shop-list';
+import {
+  SHOP_LIST_PAGE_SIZE,
+  isShopOpenNow,
+  nextVisibleCount,
+  remainingShopCount,
+  shopMatchesSearch,
+} from '@/lib/shop-list';
 import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
 import type { Shop } from '@/types';
 
@@ -255,10 +260,21 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
     return items;
   }, [inView, userLocation, sortMode]);
 
-  const { visibleItems, sentinelRef, hasMore } = useInfiniteScroll({
-    items: sorted,
-    pageSize: 20,
-  });
+  // Manual paging: the list grows only when the user taps "Show more shops".
+  // (Auto-loading on scroll kept pushing the footer out of reach.) Any new
+  // result set — search, filter, sort, area, near-me — starts again at the
+  // first page; the reset happens during render so there is no flash of the
+  // previous count.
+  const [paging, setPaging] = useState({ items: sorted, count: SHOP_LIST_PAGE_SIZE });
+  if (paging.items !== sorted) {
+    setPaging({ items: sorted, count: SHOP_LIST_PAGE_SIZE });
+  }
+  const visibleCount = paging.items === sorted ? paging.count : SHOP_LIST_PAGE_SIZE;
+  const visibleItems = sorted.slice(0, visibleCount);
+  const hiddenCount = remainingShopCount(visibleItems.length, sorted.length);
+  const showMoreShops = useCallback(() => {
+    setPaging((p) => ({ ...p, count: nextVisibleCount(p.count, p.items.length) }));
+  }, []);
 
   const toggleMap = useCallback(() => {
     setShowMap((v) => !v);
@@ -505,9 +521,18 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
                   />
                 </div>
               ))}
-              {hasMore && (
-                <div ref={sentinelRef} className="flex justify-center py-4">
-                  <div className="w-5 h-5 border-2 border-gray-200 border-t-[#FF5A47] rounded-full animate-spin" />
+              {hiddenCount > 0 && (
+                <div className="flex flex-col items-center gap-1.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={showMoreShops}
+                    className="w-full rounded-full border-[1.5px] border-[#0D2138]/25 bg-white px-4 py-3 text-[13.5px] font-extrabold text-[#0D2138] transition-colors hover:border-[#0D2138]/50 sm:w-auto sm:px-8"
+                  >
+                    Show more shops
+                  </button>
+                  <span className="text-xs font-semibold text-[#8B8B93]" aria-live="polite">
+                    Showing {visibleItems.length} of {sorted.length}
+                  </span>
                 </div>
               )}
             </>
