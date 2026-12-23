@@ -1,4 +1,5 @@
 import { ArrowUpRight, MessagesSquare } from 'lucide-react';
+import { getUpcomingReleases } from '@/lib/releases';
 
 // Below-the-list home sections (v2, map-first): JTI Discord banner, partners,
 // release schedule. Design A palette: navy #0D2138 + coral #FF6B57/#FF5A47.
@@ -33,55 +34,12 @@ export function DiscordBanner() {
   );
 }
 
-// Release schedule data mirrored from TCGMAP (tcgmap.fedlic.tokyo), which
-// publishes the same products with the same Amazon search links. Product
-// names, dates and prices are TCGMAP's published data — do not invent dp
-// URLs; unreleased products link to an Amazon search with the affiliate tag.
-const RELEASES = [
-  {
-    brand: 'ONE PIECE',
-    name: 'EAST BLUE [EB-06]',
-    release: 'Sat, Jan 30, 2027',
-    releaseDate: '2027-01-30',
-    price: '¥240 (tax incl.)',
-    amazon:
-      'https://www.amazon.co.jp/s?k=%E3%83%AF%E3%83%B3%E3%83%94%E3%83%BC%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%89%20EB-06&tag=fedlic-22',
-  },
-  {
-    brand: 'Pokémon',
-    name: 'Expansion Pack “Hadou Seeker”',
-    release: 'Fri, Nov 27, 2026',
-    releaseDate: '2026-11-27',
-    price: '¥200 (tax incl.)',
-    amazon:
-      'https://www.amazon.co.jp/s?k=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E6%B3%A2%E5%8B%95%E3%81%AE%E6%8E%A2%E6%B1%82%E8%80%85&tag=fedlic-22',
-  },
-  {
-    brand: 'ONE PIECE',
-    name: 'Divine Domination [OP-18]',
-    release: 'Sat, Nov 21, 2026',
-    releaseDate: '2026-11-21',
-    price: '¥240 (tax incl.)',
-    amazon:
-      'https://www.amazon.co.jp/s?k=%E3%83%AF%E3%83%B3%E3%83%94%E3%83%BC%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%89%20OP-18&tag=fedlic-22',
-  },
-] as const;
-
-/** Today's date (YYYY-MM-DD) in Asia/Tokyo, for future-only release filtering. */
-function todayInTokyo(): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
-
+// Release schedule data lives in src/lib/releases.ts (shared with the
+// public API and MCP server).
 export function ReleaseScheduleSection() {
   // v2: upcoming releases only — past releases (e.g. the Nov 2026 sets after
   // their release dates) must not linger in a "new releases" section.
-  const today = todayInTokyo();
-  const upcoming = RELEASES.filter((r) => r.releaseDate >= today);
+  const upcoming = getUpcomingReleases();
   if (upcoming.length === 0) return null;
 
   return (
