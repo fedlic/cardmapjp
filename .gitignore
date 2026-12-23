@@ -45,3 +45,6 @@ next-env.d.ts
 *.keystore
 *.jks
 keystore.properties
+.open-next
+.dev.vars
+.wrangler
