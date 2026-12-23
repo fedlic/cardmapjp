@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 const TITLE =
   'Akihabara Pokemon Card Shops: The Complete Guide for Visiting Collectors';
 const DESCRIPTION =
-  'Akihabara packs 88 card shops into a few walkable blocks. Where to find Pokemon singles, vintage cards, PSA slabs and booster boxes — and how to shop like a local.';
+  'Akihabara packs 117 card shops into a few walkable blocks. Where to find Pokemon singles, vintage cards, PSA slabs and booster boxes — and how to shop like a local.';
 const PAGE_URL = 'https://cardmapjp.vercel.app/en/guides/akihabara';
 
 export const metadata: Metadata = {
@@ -86,7 +86,7 @@ export default function AkihabaraGuidePage() {
 
       <div className="space-y-4">
         <p className={pClass}>
-          {"If you collect Pokemon cards and you're coming to Japan, Akihabara is the one neighborhood you cannot skip. This is the densest concentration of trading card shops on Earth: 88 card shops within a short walk of Akihabara Station, stacked into arcades, basements, and the upper floors of buildings you'd otherwise walk straight past."}
+          {"If you collect Pokemon cards and you're coming to Japan, Akihabara is the one neighborhood you cannot skip. This is the densest concentration of trading card shops on Earth: 117 card shops within a short walk of Akihabara Station, stacked into arcades, basements, and the upper floors of buildings you'd otherwise walk straight past."}
         </p>
         <p className={pClass}>
           {"The real advantage of Akihabara isn't any single famous store. It's comparison. The same card can sit in five different display cases within three blocks of each other — and Japanese shops price independently, so walking one extra street can save you real money on a big purchase. Add the deepest second-hand singles inventory in the world — out-of-print sets, old promos, vintage holos, graded slabs — and you have a place where collectors routinely find cards they have been hunting for years."}
@@ -130,7 +130,7 @@ export default function AkihabaraGuidePage() {
 
       <h2 className={h2Class}>The Shops, by Type</h2>
       <p className={pClass}>
-        {"Akihabara's 88 shops aren't 88 versions of the same store. They fall into recognizable types, and knowing which type you're walking into saves a lot of time."}
+        {"Akihabara's 117 shops aren't 117 versions of the same store. They fall into recognizable types, and knowing which type you're walking into saves a lot of time."}
       </p>
 
       <h3 className={h3Class}>The mega specialists</h3>
@@ -288,7 +288,7 @@ export default function AkihabaraGuidePage() {
             How many card shops are there in Akihabara?
           </p>
           <p className={pClass}>
-            CardMapJP lists 88 shops in the Akihabara area, and 340 across
+            CardMapJP lists 117 shops in the Akihabara area, and 527 across
             Japan. Nearly all of the Akihabara shops sit within a ten-minute walk
             of Akihabara Station.
           </p>
@@ -326,7 +326,7 @@ export default function AkihabaraGuidePage() {
           href="/regions/akihabara"
           className="font-semibold text-[#E3350D] hover:underline"
         >
-          See all 88 Akihabara shops on CardMapJP →
+          See all 117 Akihabara shops on CardMapJP →
         </Link>
       </div>
 
