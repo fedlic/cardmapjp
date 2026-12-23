@@ -11,13 +11,14 @@
 -- in the original order (CREATE OR REPLACE VIEW may only APPEND new
 -- columns), with is_closed appended at the end.
 --
--- Apply in the human-operated Supabase session, like migration 007.
--- AFTER this is applied, the app can add 'is_closed' back to the column
--- lists in src/app/page.tsx, src/app/regions/[slug]/page.tsx and
--- src/app/en/english-friendly/page.tsx to restore closed-shop styling
--- and the closed-last sort on those pages (detail pages already read
--- is_closed via select('*') on shops_with_coords... they will start
--- receiving the real value once this view lands).
+-- Applied 2026-12-23 (14:48-14:50 JST) in the production Supabase SQL
+-- Editor; verified: the view returns is_closed (528 rows, 0 closed).
+-- The app added 'is_closed' back to the column lists in
+-- src/app/page.tsx, src/app/regions/[slug]/page.tsx and
+-- src/app/en/english-friendly/page.tsx (plus src/app/api/shops/route.ts)
+-- to restore closed-shop styling and the closed-last sort on those
+-- pages (detail pages already read is_closed via select('*') on
+-- shops_with_coords, so they receive the real value from this view).
 
 create or replace view public.shops_with_coords as
 select

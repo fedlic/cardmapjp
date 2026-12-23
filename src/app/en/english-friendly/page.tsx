@@ -30,7 +30,7 @@ const SHOP_COLUMNS = [
   'google_place_id', 'google_rating', 'google_review_count',
   'english_staff', 'beginner_friendly',
   'sells_booster_box', 'sells_psa_graded', 'sells_vintage',
-  'ai_summary',
+  'ai_summary', 'is_closed',
 ].join(',');
 
 interface EnglishShopRow extends PhotoCardShop {

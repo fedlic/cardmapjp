@@ -8,7 +8,7 @@ const SHOP_LIST_COLUMNS = [
   'sells_singles', 'sells_booster_box', 'sells_psa_graded',
   'sells_oripa', 'sells_english_cards', 'sells_vintage',
   'google_rating', 'google_review_count',
-  'is_active',
+  'is_active', 'is_closed',
 ].join(',');
 
 export async function GET(request: NextRequest) {
