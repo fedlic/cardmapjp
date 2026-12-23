@@ -1,6 +1,6 @@
 import type { OpenHours, Shop } from '@/types';
 
-type SearchableShop = Pick<Shop, 'name_jp' | 'name_en' | 'address_jp'>;
+type SearchableShop = Pick<Shop, 'name_jp' | 'name_en' | 'address_jp' | 'address_en'>;
 
 const WEEKDAYS = [
   'sunday',
@@ -20,8 +20,30 @@ export function shopMatchesSearch(shop: SearchableShop, query: string): boolean 
   const normalizedQuery = normalizeShopSearch(query);
   if (!normalizedQuery) return true;
 
-  return [shop.name_jp, shop.name_en, shop.address_jp].some((value) =>
+  return [shop.name_jp, shop.name_en, shop.address_jp, shop.address_en].some((value) =>
     value ? normalizeShopSearch(value).includes(normalizedQuery) : false,
+  );
+}
+
+/**
+ * While the shop list is filtered down to a specific result set (text
+ * search, filter chips, a ?region= deep link, or Near Me), the unfiltered
+ * discovery sections (Top Rated carousel, Explore by Area) must NOT sit
+ * between the search box and the results: they keep showing unrelated
+ * shops, which reads exactly like "search is broken" (reported
+ * 2026-12-23). They come back as soon as the filter context clears.
+ */
+export function shouldHideDiscoverySections(input: {
+  searchQuery: string;
+  activeFilterCount: number;
+  hasRegion: boolean;
+  nearMeActive: boolean;
+}): boolean {
+  return (
+    input.searchQuery.trim() !== '' ||
+    input.activeFilterCount > 0 ||
+    input.hasRegion ||
+    input.nearMeActive
   );
 }
 

@@ -7,6 +7,7 @@ import {
   normalizeShopSearch,
   remainingShopCount,
   shopMatchesSearch,
+  shouldHideDiscoverySections,
 } from './shop-list';
 
 describe('shop list helpers', () => {
@@ -19,11 +20,23 @@ describe('shop list helpers', () => {
       name_jp: 'カードショップ 東京',
       name_en: 'Card Shop Tokyo',
       address_jp: '東京都千代田区外神田1-1',
+      address_en: '1-1 Sotokanda, Chiyoda-ku, Tokyo',
     };
 
     expect(shopMatchesSearch(shop, 'card shop')).toBe(true);
     expect(shopMatchesSearch(shop, '外神田')).toBe(true);
+    expect(shopMatchesSearch(shop, 'Chiyoda')).toBe(true);
     expect(shopMatchesSearch(shop, '大阪')).toBe(false);
+  });
+
+  it('hides the unfiltered discovery sections only while a list filter context is active', () => {
+    const base = { searchQuery: '', activeFilterCount: 0, hasRegion: false, nearMeActive: false };
+    expect(shouldHideDiscoverySections(base)).toBe(false);
+    expect(shouldHideDiscoverySections({ ...base, searchQuery: 'おたちゅう' })).toBe(true);
+    expect(shouldHideDiscoverySections({ ...base, searchQuery: '  ' })).toBe(false);
+    expect(shouldHideDiscoverySections({ ...base, activeFilterCount: 1 })).toBe(true);
+    expect(shouldHideDiscoverySections({ ...base, hasRegion: true })).toBe(true);
+    expect(shouldHideDiscoverySections({ ...base, nearMeActive: true })).toBe(true);
   });
 
   it('checks opening hours in Japan time', () => {
