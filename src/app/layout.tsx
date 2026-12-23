@@ -193,7 +193,7 @@ export default function RootLayout({
             <div className="mt-8 border-t border-white/15 pt-5 text-xs font-medium text-white/50">
               <p>Amazonのアソシエイトとして、CardMapJPは適格販売により収入を得ています。</p>
               <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <span>CardMapJP is open source.</span>
+                <span>CardMapJP is open source (MIT License).</span>
                 <a
                   href="https://github.com/fedlic/cardmapjp"
                   target="_blank"

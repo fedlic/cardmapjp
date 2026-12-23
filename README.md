@@ -406,7 +406,9 @@ PostGIS `geography` type, `shops_with_coords` view, `shops_within_radius()` func
 
 ## License / ライセンス
 
-Private project. All rights reserved.
+MIT License. See [LICENSE](./LICENSE) for the full text.
+
+Copyright (c) 2026 FEDLIC TOKYO LLC
 
 ---
 
