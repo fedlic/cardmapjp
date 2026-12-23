@@ -29,6 +29,7 @@ export async function GET() {
 > CardMapJP is a free, English-first database and map of ${stats.totalShops} trading card shops across ${stats.totalRegions} areas in Japan — Pokémon, ONE PIECE and other TCG. For each shop it lists the address, coordinates, opening hours, Google rating, whether staff speak English, and what the shop sells (single cards, sealed booster boxes, PSA graded cards, vintage cards including old-back "kyū-ura" Pokémon cards, and more). Built for visiting collectors who want to buy Japanese cards in Japan.
 
 CardMapJP is operated by FEDLIC TOKYO LLC. The website is free; there is also an iOS app.
+CardMapJP is open source — the source code is available on GitHub: https://github.com/fedlic/cardmapjp
 
 ## Key pages
 
