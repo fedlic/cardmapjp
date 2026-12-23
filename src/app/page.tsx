@@ -76,7 +76,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const SHOP_LIST_COLUMNS = [
   'id', 'name_jp', 'name_en', 'region_id',
-  'address_en', 'lat', 'lng',
+  // address_jp feeds Japanese address search (shopMatchesSearch) and
+  // is_closed drives the closed-shop styling / closed-last sort in the
+  // list — both were missing, so address search silently matched
+  // nothing and closed shops rendered as normal (found 2026-12-23).
+  'address_jp', 'address_en', 'lat', 'lng', 'is_closed',
   'google_place_id',
   'english_staff', 'beginner_friendly',
   'sells_singles', 'sells_booster_box', 'sells_psa_graded',
