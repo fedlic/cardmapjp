@@ -48,6 +48,8 @@ cd android && ./gradlew assembleRelease # APK
 | NEXT_PUBLIC_ADSENSE_SLOT_INFEED | AdSense slot ID for shop list infeed ads |
 | NEXT_PUBLIC_ADSENSE_SLOT_DETAIL | AdSense slot ID for shop detail page ads |
 | NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR | AdSense slot ID for region page ads |
+| NEXT_PUBLIC_ESIM_ENABLED | `true` shows the home Travel Essentials (eSIM) section; unset = hidden |
+| NEXT_PUBLIC_ESIM_TORA_URL / NEXT_PUBLIC_ESIM_JAPAN_GLOBAL_URL / NEXT_PUBLIC_ESIM_SAILY_URL | A8.net eSIM affiliate URLs — set only after the A8 sub-site review passes (see src/lib/esim.ts) |
 
 ## 注意事項
 

@@ -11,6 +11,7 @@ export type AnalyticsEventName =
   | 'discord_click'
   | 'amazon_click'
   | 'partner_click'
+  | 'esim_click'
   | 'cardlist_click';
 
 export type AnalyticsParams = Record<string, string | number | boolean | undefined>;
