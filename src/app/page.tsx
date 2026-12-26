@@ -215,8 +215,8 @@ export default async function HomePage() {
           <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME || "3579353861"} format="auto" className="my-8" />
         </div>
       </div>
-      <EnglishFriendlySection shops={englishTop5} totalCount={englishShops.length} />
       <VintageSection shops={vintageTop} totalCount={vintageShops.length} />
+      <EnglishFriendlySection shops={englishTop5} totalCount={englishShops.length} />
       <GuidesSection posts={blogPosts} />
       <DiscordBanner />
       <PartnersSection />

@@ -119,7 +119,7 @@ export function EnglishFriendlySection({
   return (
     <section aria-label="English-friendly shops" className="px-4 pt-8">
       {/* Light treatment (2026-12-23): no navy panel — the white photo
-          cards carry the section, same as Vintage below. Navy is ink only. */}
+          cards carry the section, same as the Vintage section. Navy is ink only. */}
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
