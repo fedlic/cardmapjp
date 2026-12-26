@@ -18,6 +18,7 @@ import {
   type BlogCardPost,
 } from '@/components/HomeDiscovery';
 import ShopListClient from '@/components/ShopListClient';
+import AdBanner from '@/components/AdBanner';
 import SeasonalBanner from '@/components/SeasonalBanner';
 import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
 import { hasInquired } from '@/lib/inquiries';
@@ -203,6 +204,17 @@ export default async function HomePage() {
           areaSlot={<AreaPhotoCards areas={areaSummaries} />}
         />
       </Suspense>
+      {/* Single AdSense slot below the shop list (2026-12-26, PON test).
+          Never inside the list: unfilled in-feed units left ~400px blanks
+          (removed 2026-12-23, PR #38). The global unfilled-collapse CSS in
+          globals.css applies here too. Reuses the region-page unit until a
+          dedicated home unit is created; NEXT_PUBLIC_ADSENSE_SLOT_HOME
+          overrides it. */}
+      <div className="px-4">
+        <div className="mx-auto max-w-6xl">
+          <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME || "3579353861"} format="auto" className="my-8" />
+        </div>
+      </div>
       <EnglishFriendlySection shops={englishTop5} totalCount={englishShops.length} />
       <VintageSection shops={vintageTop} totalCount={vintageShops.length} />
       <GuidesSection posts={blogPosts} />
