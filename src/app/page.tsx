@@ -7,6 +7,7 @@ import {
   DiscordBanner,
   PartnersSection,
   ReleaseScheduleSection,
+  TravelEssentialsSection,
 } from '@/components/HomeTopSections';
 import {
   AreaPhotoCards,
@@ -218,6 +219,10 @@ export default async function HomePage() {
       <VintageSection shops={vintageTop} totalCount={vintageShops.length} />
       <EnglishFriendlySection shops={englishTop5} totalCount={englishShops.length} />
       <GuidesSection posts={blogPosts} />
+      {/* Travel Essentials (eSIM affiliate slot): renders nothing unless
+          NEXT_PUBLIC_ESIM_ENABLED=true — production stays hidden while the
+          A8.net sub-site review is pending. See src/lib/esim.ts. */}
+      <TravelEssentialsSection />
       <DiscordBanner />
       <PartnersSection />
       <ReleaseScheduleSection />
