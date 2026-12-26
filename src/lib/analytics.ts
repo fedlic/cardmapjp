@@ -10,7 +10,8 @@ export type AnalyticsEventName =
   | 'shop_outbound_click'
   | 'discord_click'
   | 'amazon_click'
-  | 'partner_click';
+  | 'partner_click'
+  | 'cardlist_click';
 
 export type AnalyticsParams = Record<string, string | number | boolean | undefined>;
 

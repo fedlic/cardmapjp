@@ -59,6 +59,8 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'googleusercontent.com' },
       { protocol: 'https', hostname: '**.googleusercontent.com' },
       { protocol: 'https', hostname: 'play-lh.googleusercontent.com' },
+      // CardList cross-promo artwork (sibling site, fedlic.tokyo).
+      { protocol: 'https', hostname: 'fedlic.tokyo' },
     ],
   },
 };

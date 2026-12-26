@@ -10,6 +10,12 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import AdSenseScript from "@/components/AdSenseScript";
+import { CardListInterstitial, CardListTopBanner } from "@/components/CardListPromo";
+import {
+  CARDLIST_BATCH_URL,
+  CARDLIST_LIVE_URL,
+  CARDLIST_URL,
+} from "@/lib/cardlist";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -122,6 +128,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        {/* CardList cross-promo banner: sits above everything, site-wide
+            (2026-12-26). Sibling site by the same developer. Dismissible —
+            the permanent header/footer CardList links below remain. */}
+        <CardListTopBanner />
         {/* Light header (2026-12-23, HappyCow-style): white base with a
             hairline rule — navy is ink here, not a colour band. The only
             colour in the header is the coral logo accent and Login pill. */}
@@ -145,6 +155,14 @@ export default function RootLayout({
             <Link href="/feed" className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden md:inline">
               Feed
             </Link>
+            <a
+              href={CARDLIST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#FF6B57] hover:text-[#0D2138] transition-colors hidden sm:inline"
+            >
+              Card Scanner
+            </a>
             <BlogNavLink className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden md:inline">
               Blog
             </BlogNavLink>
@@ -192,6 +210,9 @@ export default function RootLayout({
                 <a href="mailto:info@fedlic.tokyo" className="text-white/70 hover:text-white transition-colors">Contact</a>
                 <Link href="/privacy" className="text-white/70 hover:text-white transition-colors">Privacy Policy</Link>
                 <Link href="/terms" className="text-white/70 hover:text-white transition-colors">Terms of Service</Link>
+                <a href={CARDLIST_URL} target="_blank" rel="noopener noreferrer" className="text-[#FF6B57] hover:text-white transition-colors">CardList — Card Scanner</a>
+                <a href={CARDLIST_LIVE_URL} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors">CardList — Live Scan</a>
+                <a href={CARDLIST_BATCH_URL} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors">CardList — Batch Scan</a>
               </nav>
             </div>
             <div className="mt-8 border-t border-white/15 pt-5 text-xs font-medium text-white/50">
@@ -223,6 +244,8 @@ export default function RootLayout({
             </div>
           </div>
         </footer>
+        {/* CardList first-visit interstitial (web only, once per 24h). */}
+        <CardListInterstitial />
         <ServiceWorkerRegistrar />
         <AdSenseScript />
         <GoogleAnalytics />
