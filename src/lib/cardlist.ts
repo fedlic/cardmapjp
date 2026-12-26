@@ -1,9 +1,15 @@
 // CardList (カードスキャナー) cross-promotion — sibling product by the same
 // developer (FEDLIC TOKYO). CardMapJP gets hundreds of visitors a day, so
-// CardList is promoted site-wide: a top banner, a once-per-24h web-only
-// interstitial, and permanent header/footer links (wired in layout.tsx).
+// CardList is promoted site-wide: a top banner, a web-only interstitial,
+// and permanent header/footer links (wired in layout.tsx).
 //
-// This module is framework-free so the frequency-cap logic is unit-testable.
+// TEMPORARY (PON instruction 2026-12-26 23:03 JST, 「当分」): the
+// interstitial shows on EVERY browser visit so PON can see it whenever he
+// opens the site. This replaces the original once-per-24h cap. Revert to
+// the 24h cap (CARDLIST_POPUP_INTERVAL_MS below) on PON's say-so — there
+// is deliberately no automatic expiry date.
+//
+// This module is framework-free so the frequency logic is unit-testable.
 
 import type { Lang } from './i18n';
 
@@ -17,24 +23,37 @@ export const CARDLIST_BATCH_URL = 'https://fedlic.tokyo/cardlist/';
 export const CARDLIST_IMAGE_URL =
   'https://fedlic.tokyo/assets/card/fedlic-back-current-2line-clean.webp';
 
-/** localStorage key: timestamp (ms) of the last interstitial display. */
-export const CARDLIST_POPUP_LAST_SHOWN_KEY = 'cardmapjp-cardlist-popup-last-shown';
+/**
+ * localStorage key: timestamp (ms) of the last interstitial display.
+ * Bumped to -v2 for the every-visit mode so the v1 timestamp written by the
+ * 24h-cap version is never read again — anyone who already saw the popup
+ * today (PON included) sees it again immediately after this deploy,
+ * without clearing storage. Currently unused while every-visit mode is on;
+ * kept for the eventual revert to the 24h cap.
+ */
+export const CARDLIST_POPUP_LAST_SHOWN_KEY = 'cardmapjp-cardlist-popup-last-shown-v2';
 /** localStorage key: top banner dismissed (permanent, like AppDownloadBanner). */
 export const CARDLIST_BANNER_DISMISSED_KEY = 'cardmapjp-cardlist-banner-dismissed';
 
-/** Interstitial frequency cap: at most once per 24 hours. */
+/**
+ * Previous interstitial frequency cap: at most once per 24 hours.
+ * Retained for the revert; NOT applied while every-visit mode is on.
+ */
 export const CARDLIST_POPUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 /**
- * True when the interstitial may show: never shown before, an unparseable
- * stored value (treat as never shown), or the 24h cap has elapsed.
+ * TEMPORARY every-visit mode (see header note): the interstitial always
+ * shows on a browser page load, regardless of when it was last shown.
+ * The parameters are kept so callers/tests retain the old signature and
+ * the 24h logic can be restored by returning to the interval comparison.
  */
 export function shouldShowCardListPopup(
   lastShownMs: number | null,
   nowMs: number,
 ): boolean {
-  if (lastShownMs === null || !Number.isFinite(lastShownMs)) return true;
-  return nowMs - lastShownMs >= CARDLIST_POPUP_INTERVAL_MS;
+  void lastShownMs;
+  void nowMs;
+  return true;
 }
 
 /** Parse a stored localStorage value into a timestamp, or null. */

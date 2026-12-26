@@ -11,10 +11,8 @@ import {
   CARDLIST_BATCH_URL,
   CARDLIST_IMAGE_URL,
   CARDLIST_LIVE_URL,
-  CARDLIST_POPUP_LAST_SHOWN_KEY,
   CARDLIST_URL,
   cardListCopy,
-  parseLastShown,
   shouldShowCardListPopup,
 } from '@/lib/cardlist';
 
@@ -25,10 +23,14 @@ import {
  *  - CardListTopBanner: persistent banner at the very top of every page
  *    (web + native). Dismissible; the dismissal is stored permanently and
  *    the banner renders nothing afterwards, so no blank gap is left.
- *  - CardListInterstitial: first-visit overlay in web browsers only
- *    (never in the Capacitor native app), capped at once per 24 hours via
- *    localStorage. Client-side only after mount, so crawlers still get the
- *    full page HTML. Must be closed by the user (X / Close / ESC).
+ *  - CardListInterstitial: overlay in web browsers only (never in the
+ *    Capacitor native app). TEMPORARY (PON, 2026-12-26 23:03 JST): shows
+ *    on EVERY visit/page load — the original 24h localStorage cap is
+ *    bypassed and the old v1 timestamp key is ignored, so it reappears
+ *    immediately even for people who saw it today. Revert to the 24h cap
+ *    on PON's say-so. Client-side only after mount, so crawlers still get
+ *    the full page HTML. Must be closed by the user (X / Close / ESC);
+ *    closing only dismisses it for the current page view.
  * Permanent header/footer links live in layout.tsx.
  */
 
@@ -118,22 +120,12 @@ export function CardListInterstitial() {
     // not on every native-app launch.
     if (Capacitor.isNativePlatform()) return;
 
-    let lastShown: number | null;
-    try {
-      lastShown = parseLastShown(localStorage.getItem(CARDLIST_POPUP_LAST_SHOWN_KEY));
-    } catch {
-      lastShown = null;
-    }
-    if (!shouldShowCardListPopup(lastShown, Date.now())) return;
+    // TEMPORARY every-visit mode: no localStorage timestamp is read or
+    // written, so the previous 24h cap (and its v1 key) cannot suppress
+    // the popup. shouldShowCardListPopup currently always returns true.
+    if (!shouldShowCardListPopup(null, Date.now())) return;
 
     const timer = window.setTimeout(() => {
-      // Stamp at show time so navigating around (or clicking the CTA into a
-      // new tab) never re-triggers it within the 24h window.
-      try {
-        localStorage.setItem(CARDLIST_POPUP_LAST_SHOWN_KEY, String(Date.now()));
-      } catch {
-        // Storage blocked: the popup still shows this once per page load.
-      }
       setIsOpen(true);
     }, 600);
     return () => window.clearTimeout(timer);
