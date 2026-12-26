@@ -7,7 +7,8 @@ import AccessMap from './AccessMap';
 import SectionHeading from './SectionHeading';
 import PhotoSection from './PhotoSection';
 import { getShopPhotos } from '@/data/shop-photos';
-import AdBanner from '@/components/AdBanner';
+import ShopDetailAds from '@/components/ShopDetailAds';
+import { NativeBottomSpacer } from '@/components/NativeAdBanner';
 import type { Shop, ShopInventory, Review, GoogleReview } from '@/types';
 
 interface ShopDetailContentProps {
@@ -69,7 +70,8 @@ export default function ShopDetailContent({ shop, inventory, reviews, googleRevi
 
         <ReviewList reviews={reviews} shopId={shop.id} googleReviews={googleReviews} />
 
-        <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAIL || "2671398626"} format="auto" className="my-4" />
+        {/* Web: AdSense. Native app: AdSense is hidden, AdMob banner instead. */}
+        <ShopDetailAds slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAIL || "2671398626"} />
 
         {/* Sources / update info (existing fields only) */}
         <section aria-labelledby="shop-source-heading" className="border-t border-[#E6E6E0] pt-5">
@@ -87,6 +89,9 @@ export default function ShopDetailContent({ shop, inventory, reviews, googleRevi
           </p>
         </section>
       </div>
+
+      {/* Native only: keep the page end clear of the overlay banner (no-op on web) */}
+      <NativeBottomSpacer />
     </div>
   );
 }
