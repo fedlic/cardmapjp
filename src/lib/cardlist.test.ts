@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CARDLIST_POPUP_INTERVAL_MS,
+  CARDLIST_POPUP_LAST_SHOWN_KEY,
   CARDLIST_URL,
   parseLastShown,
   shouldShowCardListPopup,
@@ -15,11 +16,20 @@ describe('CardList cross-promo', () => {
     expect(shouldShowCardListPopup(null, 1_000_000)).toBe(true);
   });
 
-  it('caps the popup at once per 24 hours', () => {
+  // TEMPORARY every-visit mode (PON, 2026-12-26): the popup shows on every
+  // visit until PON says to restore the 24h cap.
+  it('shows the popup on every visit, even if it was just shown', () => {
     const now = 10 * CARDLIST_POPUP_INTERVAL_MS;
-    expect(shouldShowCardListPopup(now - 1_000, now)).toBe(false);
-    expect(shouldShowCardListPopup(now - CARDLIST_POPUP_INTERVAL_MS + 1, now)).toBe(false);
+    expect(shouldShowCardListPopup(now - 1_000, now)).toBe(true);
+    expect(shouldShowCardListPopup(now, now)).toBe(true);
+    expect(shouldShowCardListPopup(now - CARDLIST_POPUP_INTERVAL_MS + 1, now)).toBe(true);
     expect(shouldShowCardListPopup(now - CARDLIST_POPUP_INTERVAL_MS, now)).toBe(true);
+  });
+
+  it('uses a bumped storage key so the old 24h timestamp is ignored', () => {
+    expect(CARDLIST_POPUP_LAST_SHOWN_KEY).toBe(
+      'cardmapjp-cardlist-popup-last-shown-v2',
+    );
   });
 
   it('treats unparseable stored values as never shown', () => {
