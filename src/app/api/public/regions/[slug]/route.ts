@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getRegionConfig } from '@/lib/regions';
 import { getPublicRegions, searchPublicShops } from '@/lib/public-data';
+import { schedulePublicAiAccessLog } from '@/lib/ai-access-server';
 
 /** Public, read-only area detail: area metadata plus its shops. */
 export const revalidate = 3600;
@@ -8,10 +9,11 @@ export const revalidate = 3600;
 const CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
+  schedulePublicAiAccessLog(request, `/api/public/regions/${slug}`);
   const config = getRegionConfig(slug);
   if (!config) {
     return NextResponse.json(

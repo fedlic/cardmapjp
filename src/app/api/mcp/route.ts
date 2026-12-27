@@ -7,6 +7,8 @@ import {
 } from '@/lib/public-data';
 import { getUpcomingReleases, RELEASES } from '@/lib/releases';
 import { getRegionConfig } from '@/lib/regions';
+import { buildAiAccessLogEntry } from '@/lib/ai-access';
+import { scheduleAiAccessLog } from '@/lib/ai-access-server';
 
 /**
  * CardMapJP MCP server — read-only access to the public shop database
@@ -279,6 +281,21 @@ export async function POST(request: Request) {
   const messages = (Array.isArray(body) ? body : [body]) as JsonRpcRequest[];
   const responses: unknown[] = [];
   for (const msg of messages) {
+    // Server-side AI access log: MCP clients are AI agents that never
+    // run GA's JavaScript, so this table is the only record of them.
+    // Fire-and-forget via after(); failures never affect the response.
+    if (msg.method === 'tools/call') {
+      const toolName = (msg.params?.name as string | undefined) ?? null;
+      const toolArgs = (msg.params?.arguments as Record<string, unknown> | undefined) ?? {};
+      scheduleAiAccessLog(
+        buildAiAccessLogEntry({
+          userAgent: request.headers.get('user-agent'),
+          toolName,
+          query: toolName === 'search_shops' && typeof toolArgs.query === 'string' ? toolArgs.query : null,
+          path: '/api/mcp',
+        }),
+      );
+    }
     const res = await handleMessage(msg);
     if (res !== null) responses.push(res);
   }

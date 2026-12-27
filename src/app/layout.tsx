@@ -9,6 +9,7 @@ import BlogNavLink from "@/components/BlogNavLink";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import CloudflareAnalytics from "@/components/CloudflareAnalytics";
 import AdSenseScript from "@/components/AdSenseScript";
 import { CardListInterstitial, CardListTopBanner } from "@/components/CardListPromo";
 import {
@@ -249,6 +250,7 @@ export default function RootLayout({
         <ServiceWorkerRegistrar />
         <AdSenseScript />
         <GoogleAnalytics />
+        <CloudflareAnalytics />
         <Analytics />
       </body>
     </html>

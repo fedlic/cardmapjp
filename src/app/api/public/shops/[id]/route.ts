@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getPublicShopDetail } from '@/lib/public-data';
+import { schedulePublicAiAccessLog } from '@/lib/ai-access-server';
 
 /** Public, read-only shop detail API (same data as the shop page). */
 export const revalidate = 3600;
@@ -7,10 +8,11 @@ export const revalidate = 3600;
 const CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  schedulePublicAiAccessLog(request, `/api/public/shops/${id}`);
   try {
     const shop = await getPublicShopDetail(id);
     if (!shop) {

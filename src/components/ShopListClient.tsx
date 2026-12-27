@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -20,6 +20,7 @@ import {
   shouldHideDiscoverySections,
 } from '@/lib/shop-list';
 import { sortByRecommended, sortByWeightedRating } from '@/lib/rating';
+import { trackEvent } from '@/lib/analytics';
 import type { Shop } from '@/types';
 
 /** List sort orders. 'recommended' is the default: GOLD shops
@@ -83,6 +84,7 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
     () => searchParams.get('region') !== null || searchParams.get('map') === '1',
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const filteredCountRef = useRef(0);
   const { position: userLocation, status: geoStatus, error: geoError, requestLocation, clearLocation } = useGeolocation();
   const nearMeActive = userLocation !== null;
   const [sortMode, setSortMode] = useState<SortMode>('recommended');
@@ -102,6 +104,11 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
   const handleSortChange = useCallback(
     (mode: SortMode) => {
       setSortMode(mode);
+      trackEvent('filter_change', {
+        filter_key: 'sort',
+        filter_value: mode,
+        results_count: filteredCountRef.current,
+      });
       // Picking Nearest without a location asks for one; until it arrives
       // the list falls back to the recommended order.
       if (mode === 'distance' && !userLocation) requestLocation();
@@ -188,6 +195,51 @@ export default function ShopListClient({ shops, topRatedSlot, areaSlot, seasonal
         : null,
     }));
   }, [shops, activeFilters, regionIds, userLocation, searchQuery]);
+
+  // --- GA4 site-search / filter measurement ---
+  // AI crawlers never run this code; this measures human search only.
+  // view_search_results fires once per settled (debounced) term, never
+  // per keystroke and never twice for the same term in a row.
+  filteredCountRef.current = filtered.length;
+  const lastSearchTermRef = useRef<string>('');
+  useEffect(() => {
+    const term = searchQuery.trim();
+    if (!term) {
+      lastSearchTermRef.current = '';
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (lastSearchTermRef.current === term) return;
+      lastSearchTermRef.current = term;
+      trackEvent('view_search_results', {
+        search_term: term,
+        results_count: filteredCountRef.current,
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // filter_change fires for each filter toggled via the URL params.
+  // The first run only seeds the baseline (filters present on arrival
+  // via a shared link are not a change made in this session).
+  const prevFiltersRef = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const current = new Set<string>(activeFilters);
+    const prev = prevFiltersRef.current;
+    prevFiltersRef.current = current;
+    if (!prev) return;
+    const changed: { key: string; value: string }[] = [];
+    for (const key of current) if (!prev.has(key)) changed.push({ key, value: 'on' });
+    for (const key of prev) if (!current.has(key)) changed.push({ key, value: 'off' });
+    for (const { key, value } of changed) {
+      trackEvent('filter_change', {
+        filter_key: key,
+        filter_value: value,
+        active_filters: [...current].sort().join(','),
+        results_count: filteredCountRef.current,
+      });
+    }
+  }, [activeFilters]);
 
   // Stable array for the map: only changes when `filtered` changes, so list-only
   // state (e.g. mapBounds) never re-creates the map.
