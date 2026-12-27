@@ -52,4 +52,35 @@ describe('trackEvent', () => {
     (globalThis as { window?: unknown }).window = {};
     expect(() => trackEvent('discord_click', { link_url: 'https://discord.gg/x' })).not.toThrow();
   });
+
+  it('sends view_search_results with search_term and results_count', () => {
+    const gtag = vi.fn();
+    (globalThis as { window?: unknown }).window = { gtag };
+
+    trackEvent('view_search_results', { search_term: 'akihabara', results_count: 12 });
+
+    expect(gtag).toHaveBeenCalledWith('event', 'view_search_results', {
+      search_term: 'akihabara',
+      results_count: 12,
+    });
+  });
+
+  it('sends filter_change with filter kind, value and results_count', () => {
+    const gtag = vi.fn();
+    (globalThis as { window?: unknown }).window = { gtag };
+
+    trackEvent('filter_change', {
+      filter_key: 'en',
+      filter_value: 'on',
+      active_filters: 'en,psa',
+      results_count: 5,
+    });
+
+    expect(gtag).toHaveBeenCalledWith('event', 'filter_change', {
+      filter_key: 'en',
+      filter_value: 'on',
+      active_filters: 'en,psa',
+      results_count: 5,
+    });
+  });
 });

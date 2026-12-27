@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getPublicRegions } from '@/lib/public-data';
+import { schedulePublicAiAccessLog } from '@/lib/ai-access-server';
 
 /** Public, read-only list of all areas with live shop counts. */
 export const revalidate = 3600;
 
-export async function GET() {
+export async function GET(request: Request) {
+  schedulePublicAiAccessLog(request, '/api/public/regions');
   try {
     const regions = await getPublicRegions();
     return NextResponse.json(

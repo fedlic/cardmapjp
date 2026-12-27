@@ -12,7 +12,13 @@ export type AnalyticsEventName =
   | 'amazon_click'
   | 'partner_click'
   | 'esim_click'
-  | 'cardlist_click';
+  | 'cardlist_click'
+  // GA4 recommended event for site search. `search_term` is the parameter
+  // GA4 populates the "Search term" reporting dimension from; it also
+  // needs a custom dimension registered in the GA4 admin UI to be usable
+  // in custom reports / explorations (see PR description).
+  | 'view_search_results'
+  | 'filter_change';
 
 export type AnalyticsParams = Record<string, string | number | boolean | undefined>;
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { searchPublicShops } from '@/lib/public-data';
+import { schedulePublicAiAccessLog } from '@/lib/ai-access-server';
 
 /**
  * Public, read-only shop search API for AI agents and third parties.
@@ -18,6 +19,7 @@ function flag(value: string | null): boolean | undefined {
 }
 
 export async function GET(request: NextRequest) {
+  schedulePublicAiAccessLog(request, '/api/public/shops', new URL(request.url).searchParams.get('q'));
   const { searchParams } = new URL(request.url);
   const num = (key: string) => {
     const v = searchParams.get(key);
