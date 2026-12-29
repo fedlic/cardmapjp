@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import localFont from "next/font/local";
+import { Archivo, Noto_Sans_JP } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import AuthButton from "@/components/AuthButton";
 import BottomTabBar from "@/components/BottomTabBar";
@@ -17,6 +18,7 @@ import {
   CARDLIST_LIVE_URL,
   CARDLIST_URL,
 } from "@/lib/cardlist";
+import { MARKET_URL } from "@/lib/market";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -30,6 +32,23 @@ const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
   weight: "100 900",
+  display: "swap",
+});
+
+// Unified FEDLIC design system (integration spec ch.4.3): Archivo for
+// headings/logotype, Noto Sans JP for body — shared with fedlic.tokyo.
+// globals.css points --font-sans at these variables.
+const archivo = Archivo({
+  subsets: ["latin"],
+  variable: "--font-archivo",
+  weight: ["500", "700", "800", "900"],
+  display: "swap",
+});
+
+const notoSansJp = Noto_Sans_JP({
+  subsets: ["latin"],
+  variable: "--font-noto-sans-jp",
+  weight: ["400", "500", "700", "900"],
   display: "swap",
 });
 
@@ -121,7 +140,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${archivo.variable} ${notoSansJp.variable}`}>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}
       >
@@ -143,7 +162,7 @@ export default function RootLayout({
               <span className="text-[#FF6B57]">.</span>
             </span>
             <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-[#0D2138]/45">
-              CARD SHOP MAP — JAPAN
+              CARD SHOP MAP — JAPAN · by FEDLIC TOKYO
             </span>
           </Link>
           <nav className="flex items-center gap-3 text-sm font-bold">
@@ -163,6 +182,14 @@ export default function RootLayout({
               className="text-[#FF6B57] hover:text-[#0D2138] transition-colors hidden sm:inline"
             >
               Card Scanner
+            </a>
+            <a
+              href={MARKET_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden sm:inline"
+            >
+              Market
             </a>
             <BlogNavLink className="text-[#0D2138]/60 hover:text-[#0D2138] transition-colors hidden md:inline">
               Blog
@@ -192,7 +219,7 @@ export default function RootLayout({
                     <span className="text-[#FF6B57]">.</span>
                   </span>
                   <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-white/50">
-                    CARD SHOP MAP — JAPAN
+                    CARD SHOP MAP — JAPAN · by FEDLIC TOKYO
                   </span>
                 </Link>
                 <p className="mt-3 text-[13px] font-medium leading-relaxed text-white/70">
@@ -211,6 +238,7 @@ export default function RootLayout({
                 <a href="mailto:info@fedlic.tokyo" className="text-white/70 hover:text-white transition-colors">Contact</a>
                 <Link href="/privacy" className="text-white/70 hover:text-white transition-colors">Privacy Policy</Link>
                 <Link href="/terms" className="text-white/70 hover:text-white transition-colors">Terms of Service</Link>
+                <a href={MARKET_URL} target="_blank" rel="noopener noreferrer" className="text-[#FF6B57] hover:text-white transition-colors">FEDLIC Market — Buy &amp; Sell Cards</a>
                 <a href={CARDLIST_URL} target="_blank" rel="noopener noreferrer" className="text-[#FF6B57] hover:text-white transition-colors">CardList — Card Scanner</a>
                 <a href={CARDLIST_LIVE_URL} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors">CardList — Live Scan</a>
                 <a href={CARDLIST_BATCH_URL} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors">CardList — Batch Scan</a>
@@ -240,7 +268,7 @@ export default function RootLayout({
                 </a>
               </p>
               <p className="mt-2">
-                &copy; {new Date().getFullYear()} CardMapJP. All rights reserved.
+                &copy; {new Date().getFullYear()} CardMapJP by FEDLIC TOKYO. All rights reserved.
               </p>
             </div>
           </div>
