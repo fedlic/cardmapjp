@@ -7,6 +7,8 @@ import AccessMap from './AccessMap';
 import SectionHeading from './SectionHeading';
 import PhotoSection from './PhotoSection';
 import { getShopPhotos } from '@/data/shop-photos';
+import { MARKET_URL } from '@/lib/market';
+import { CARDLIST_URL } from '@/lib/cardlist';
 import ShopDetailAds from '@/components/ShopDetailAds';
 import { NativeBottomSpacer } from '@/components/NativeAdBanner';
 import type { Shop, ShopInventory, Review, GoogleReview } from '@/types';
@@ -67,6 +69,45 @@ export default function ShopDetailContent({ shop, inventory, reviews, googleRevi
 
         <AISummary summary={shop.ai_summary} tips={shop.visitor_tips} />
         {inventory.length > 0 && <InventoryGrid inventory={inventory} />}
+
+        {/* FEDLIC market cross-link (integration spec ch.5.5, stage 1).
+            Listings on the market are sold by individual sellers across
+            Japan — they are NOT this shop's stock, and the copy says so. */}
+        <section
+          aria-labelledby="shop-market-heading"
+          className="rounded-3xl border border-[#E3E9F2] bg-white p-5 shadow-[0_4px_16px_rgba(13,33,56,0.05)]"
+        >
+          <h2
+            id="shop-market-heading"
+            className="text-[16px] font-extrabold leading-snug text-[#0D2138]"
+          >
+            Looking for a specific card?
+          </h2>
+          <p className="mt-1.5 text-[13px] font-medium leading-relaxed text-[#5A6B80]">
+            Browse cards listed by sellers across Japan on the FEDLIC Market,
+            or scan your own cards with CardList to check prices before you
+            buy or sell. Market listings are from individual sellers — not
+            this shop&apos;s stock.
+          </p>
+          <div className="mt-3.5 flex flex-wrap gap-2">
+            <a
+              href={MARKET_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#141A2B] px-5 text-[14px] font-extrabold text-white transition-colors hover:bg-[#2A2A32]"
+            >
+              Browse the FEDLIC Market
+            </a>
+            <a
+              href={CARDLIST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#141A2B]/20 px-5 text-[14px] font-extrabold text-[#141A2B] transition-colors hover:bg-[#F3EAD6]"
+            >
+              Scan a Card — CardList
+            </a>
+          </div>
+        </section>
 
         <ReviewList reviews={reviews} shopId={shop.id} googleReviews={googleReviews} />
 
