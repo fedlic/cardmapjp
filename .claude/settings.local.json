@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(npx next:*)",
+      "Bash(./node_modules/.bin/next build:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "WebFetch(domain:cardmapjp.vercel.app)",
+      "Bash(git push:*)",
+      "Bash(vercel:*)",
+      "Bash(npx vercel:*)",
+      "mcp__claude_ai_Vercel__get_deployment_build_logs",
+      "Bash(gh api:*)",
+      "Bash(gh run:*)",
+      "Bash(npx tsc:*)",
+      "mcp__claude_ai_Vercel__list_deployments",
+      "mcp__claude_ai_Vercel__get_project",
+      "mcp__claude_ai_Vercel__list_projects",
+      "mcp__claude_ai_Vercel__deploy_to_vercel",
+      "Bash(npm install:*)",
+      "Bash(gh repo:*)",
+      "Bash(pip3 --version)",
+      "Bash(ffmpeg -version)",
+      "Bash(sysctl -n machdep.cpu.brand_string)",
+      "Bash(system_profiler SPDisplaysDataType)",
+      "Bash(brew install:*)",
+      "Bash(python3.11 --version)",
+      "Bash(/opt/homebrew/bin/python3.11 --version)",
+      "Read(//Users/pon/Deep-Live-Cam/**)",
+      "Bash(python3.11 -m venv venv)",
+      "Bash(source venv/bin/activate)",
+      "Bash(pip install:*)",
+      "Bash(curl -L -o inswapper_128_fp16.onnx \"https://huggingface.co/hacksider/deep-live-cam/resolve/main/inswapper_128_fp16.onnx?download=true\")",
+      "Bash(curl -L -o GFPGANv1.4.pth \"https://github.com/TencentARC/GFPGAN/releases/download/v1.3.4/GFPGANv1.4.pth\")",
+      "Bash(python3.11 run.py)"
+    ]
+  }
+}

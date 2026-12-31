@@ -1,0 +1,53 @@
+# CardMapJP（Web）
+
+## 言語
+- やり取りは日本語で行うこと
+
+## スタック
+- Next.js (App Router) + TypeScript + Tailwind CSS v4
+- Supabase（DB・認証・ストレージ）
+- Vercel（ホスティング）
+- GitHub: fedlic/cardmapjp
+
+## ローカル開発
+```bash
+npm run dev      # localhost:3000
+npm run build    # ビルド確認
+npm run lint     # ESLint
+```
+
+## デプロイ
+```bash
+vercel deploy    # プレビュー
+vercel --prod    # 本番
+```
+
+## 環境変数（.env.local）
+gitignore済み。キー一覧（値は書かないこと）:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`
+- `ANTHROPIC_API_KEY`
+- `NEXT_PUBLIC_APP_URL`
+
+テンプレート: `.env.local.example`
+
+## AdSense
+- ID: `ca-pub-8620642498629308`（実装済み）
+
+## 既知の問題と注意点
+- **タイムゾーンは必ず JST（Asia/Tokyo）で扱う**
+  - `new Date()` は UTC を返すので要注意
+  - Open Now フィルターのバグ: UTC/JSTズレと曜日取得のUTCズレが原因候補
+- kushmap と同スタックのため、実装した機能は kushmap にも移植する方針
+
+## ポート衝突注意
+kushmap も Next.js で localhost:3000 を使うため、同時起動時は `npm run dev -- -p 3001` 等でポートを変えること。
+
+## 今後の実装予定（優先順）
+1. X自動投稿連携（x-autopost の cardmapjp 専用拡張）← **4/15マニラ前に必達**
+2. ソシャゲ風起動フロー（スプラッシュ → ローディング → お知らせダイアログ）
+3. 都市別SEOランディングページ
+4. ブログ自動生成
+5. AdMob実装

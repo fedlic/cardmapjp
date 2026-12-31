@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { createServerClient } from '@/lib/supabase/server';
 import { ALL_REGION_SLUGS } from '@/lib/regions';
+import { ALL_CITY_SEO_SLUGS } from '@/lib/city-seo';
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://cardmapjp.vercel.app';
 
@@ -24,6 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date().toISOString(),
     changeFrequency: 'monthly' as const,
     priority: 0.9,
+  }));
+
+  const citySeoEntries: MetadataRoute.Sitemap = ALL_CITY_SEO_SLUGS.map((slug) => ({
+    url: `${BASE_URL}/pokemon-card-shops/${slug}`,
+    lastModified: new Date().toISOString(),
+    changeFrequency: 'monthly' as const,
+    priority: slug === 'japan' ? 0.95 : 0.9,
   }));
 
   // Blog posts
@@ -63,6 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.8,
     },
+    ...citySeoEntries,
     ...regionEntries,
     ...blogEntries,
     ...shopEntries,

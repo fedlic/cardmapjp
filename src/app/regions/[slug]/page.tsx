@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase/server';
 import { ALL_REGION_SLUGS, getRegionConfig } from '@/lib/regions';
+import { getCityForRegion } from '@/lib/city-seo';
+import AppStoreBanner from '@/components/AppStoreBanner';
 import AdBanner from '@/components/AdBanner';
 import type { ShopRow } from '@/types';
 
@@ -46,6 +48,7 @@ export default async function RegionPage({ params }: PageProps) {
   const { slug } = await params;
   const config = getRegionConfig(slug);
   if (!config) notFound();
+  const cityHub = getCityForRegion(slug);
 
   const supabase = createServerClient();
   const { data } = await supabase
@@ -74,6 +77,7 @@ export default async function RegionPage({ params }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <AppStoreBanner />
 
       <div className="max-w-3xl mx-auto">
         {/* Hero */}
@@ -112,6 +116,16 @@ export default async function RegionPage({ params }: PageProps) {
               ))}
             </ul>
 
+            <h2 className="text-xl font-bold text-gray-900 mt-6">FAQ</h2>
+            <dl className="text-gray-600">
+              <dt className="font-medium text-gray-900">Where should I start card shopping in {config.name_en}?</dt>
+              <dd className="mb-3">Open the interactive map, start from the nearest major station, and compare several shops before buying high-value singles or sealed boxes.</dd>
+              <dt className="font-medium text-gray-900">Can tourists buy Pokemon cards tax-free?</dt>
+              <dd className="mb-3">Many larger shops offer tax-free shopping for visitors who bring a passport, but smaller stores may be cash-only or not tax-free eligible.</dd>
+              <dt className="font-medium text-gray-900">Do shops in {config.name_en} have English support?</dt>
+              <dd>Some shops do. Check the English staff badge and shop detail pages before visiting.</dd>
+            </dl>
+
             <h2 className="text-xl font-bold text-gray-900 mt-6">What You Can Find</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 not-prose mt-3">
               {[
@@ -129,6 +143,18 @@ export default async function RegionPage({ params }: PageProps) {
               ))}
             </div>
           </article>
+
+          {cityHub && (
+            <div className="mb-8 rounded-lg border border-gray-200 bg-gray-50 p-4">
+              <h2 className="font-semibold text-gray-900">More Pokemon card shops near {cityHub.name}</h2>
+              <p className="mt-1 text-sm text-gray-600">
+                Compare {config.name_en} with nearby areas in the {cityHub.name} city guide.
+              </p>
+              <Link href={`/pokemon-card-shops/${cityHub.slug}`} className="mt-3 inline-block text-sm font-semibold text-[#E3350D] hover:underline">
+                View {cityHub.name} Pokemon card shop guide
+              </Link>
+            </div>
+          )}
 
           {/* Ad */}
           <AdBanner slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || "3579353861"} format="auto" className="mb-8" />
